@@ -158,7 +158,7 @@ According to the two requirements, \textbf{the smallest possible topologically n
     \label{fig:lattice}
 \end{figure}
 \section{Finite-Size Correlation}
-We only have to focus on the two-point correlation functions. Here we set that the system satisfies the \textbf{periodic boundary condition}, which is characterized by two independent vectors, $\hat{\bo{p}}_1 = 2\hat{\bo{a}}_1$ and $\hat{\bo{p}}_2 = 4\hat{\bo{a}}_2$, as illustrated in Fig.\ref{fig:lattice}.a. The geometry adopted here follows the one illustrated in Ref.~\cite{Pedrocchi-Chesi-Loss_2011}
+We need only focus on the two-point correlation functions. Here we set that the system satisfies the \textbf{periodic boundary condition}, which is characterized by two independent vectors, $\hat{\bo{p}}_1 = 2\hat{\bo{a}}_1$ and $\hat{\bo{p}}_2 = 4\hat{\bo{a}}_2$, as illustrated in Fig.\ref{fig:lattice}.a. The geometry adopted here follows the one illustrated in Ref.~\cite{Pedrocchi-Chesi-Loss_2011}
 
 \subsection{Momentum States in Finite Systems}
 For slave fermions in the parton construction, the boundary condition of the system could be periodic (PBC) or anti-periodic (APBC), depending on which topological sector we choose~\cite{Kou-Levin-Wen_2008}. Here, we only consider the PBC in both the horizontal and vertical directions. 
@@ -1387,6 +1387,19 @@ The reduced density matrix of a simply-connected subregion $A$ reads
 
 \alert{\textbf{\underline{Question:}} Where does the \textbf{topological projector} come from? Is it possible to get the topological projector from a thermal state by taking the low-temperature limit? It should be, because otherwise we can never reach the topological phase by lowering the temperature in practical experiments.}
 
+Consider a subregion $A$ consisting of a single plaquette $p$. The corresponding reduced density matrix is
+\[
+\rho_A = \frac{1}{2^4} 
+\lr{
+\mathds{1}
++
+\frac{\kappa_m + \kappa^{N_p-1}}{1 + \kappa^{N_p}} P_p
+}
+\equiv
+\frac{1}{2^4}
+\lr{\mathds{1} + c P_p}
+\]
+
 A similar technique can be applied to the Kitaev model in the toric code limit. In the toric code limit, the effective Hamiltonian in the low-energy sector can be written as (up to the fourth order)~\cite{Kitaev_2006}
 \begin{equation}\label{eq:eff-model}
     H_K \approx - J_z \sum_{\anglelr{ij} \in Z} \sigma^z_i\sigma^z_j
@@ -1547,17 +1560,14 @@ We can also compute the expectation of the $\mathbb{Z}_2$ flux to see if the fir
     } \nonumber \\
     &= 
     \frac{
-        \kappa^2\kappa_J 
+        \kappa^2 (\kappa_J + \kappa_J^{N_p - 1}) 
         + 
         2 \kappa^{N_d-2} \kappa_J^{N_p/2 - 1}
-        +
-        \kappa^2 \kappa_J^{N_p - 1}
     }
     {
         1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
     }
 \end{align}
-
 The spin correlation of two spins in one $z$-dimer can also be evaluated similarly,
 \begin{align}\label{eq:finite-T-Kitaev-ss}
     \anglelr{\sigma^z_1 \sigma^z_2} 
@@ -1572,12 +1582,52 @@ The spin correlation of two spins in one $z$-dimer can also be evaluated similar
     }  \nonumber \\
     &=
     \frac{
-        \kappa + 2\kappa^{N_d-1}\kappa_J^{N_p/2} + \kappa \kappa_J^{N_p}
+        \kappa (1 + \kappa_J^{N_p}) + 2\kappa^{N_d-1}\kappa_J^{N_p/2} 
     }
     {
         1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
     }
 \end{align}
+\alert{How about longer Wilson loops?} In lattice gauge theory, the Wilson loop serves as an order parameter for diagnosing deconfinement~\cite{Wegner_1971, Wilson_1974, Kogut-Susskind_1975, Kogut_1979, Gregor-Huse-Moessner-Sondhi_2011}.  
+\begin{align*}
+    \Anglelr{e^{\oint_{\de\Gamma}A}} &=
+    \Anglelr{\prod_{p\in\Gamma}W_p} \\
+    &= 
+    \Tr\lrm{
+    \rho 
+    \lr{\prod_{l\in \de\Gamma_l} \sigma^z_{l_1}\sigma^z_{l_2}}
+    \lr{\prod_{p\in\Gamma}Q_p}
+    } \\
+    &= 
+    \frac{C}{2^{N_d+N_p}}
+    \Tr\lrm{
+    \lr{\prod_{l\in \de\Gamma_l} \sigma^z_{l_1}\sigma^z_{l_2}}
+    \lr{\prod_{p\in\Gamma}Q_p}
+        \prod_{\anglelr{ij} \in Z} \lr{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}
+        \prod_{q}\lr{\mathds{1} + \kappa_J Q_q} 
+    } \\
+    &=
+    \frac{
+        \kappa^{\abs{\de\Gamma_l}} 
+        \lr{\kappa_J^{\abs{\Gamma}} + \kappa_J^{N_p - \abs{\Gamma}}}
+        +
+        2 \kappa^{N_d - \abs{\de\Gamma_l}} \kappa_J^{N_p/2 - \abs{\Gamma}}
+    }
+    {
+        1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
+    }
+\end{align*}
+$\de\Gamma_l$ stands for the left edge\footnote{See Fig.~\ref{fig:lattice}(a). The upper left edge of the shaded area is an example of $\de\Gamma_l$.} of the loop $\de\Gamma$, which consists of $z$-dimers. $\Gamma$ is the area enclosed by the loop $\de\Gamma$. Here we choose a \textit{square} region $\Gamma$ to discuss the expectation value of the Wilson loop. 
+\[
+\Anglelr{e^{\oint_{\de\Gamma}A}}
+\sim
+\left\{
+\begin{array}{lcl}
+      e^{-a\abs{\de\Gamma}} & ; & \text{Perimeter law (Deconfined)} \\
+      e^{-b\Gamma} & ; & \text{Area law (Confined)}
+\end{array}
+\right.
+\]
 
 \section{Green's Function}
 \cite{Takegami-Morinari_2025}
