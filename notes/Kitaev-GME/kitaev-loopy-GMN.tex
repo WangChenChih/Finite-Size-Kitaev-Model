@@ -1590,7 +1590,7 @@ The spin correlation of two spins in one $z$-dimer can also be evaluated similar
 \end{align}
 \alert{How about longer Wilson loops?} In lattice gauge theory, the Wilson loop serves as an order parameter for diagnosing deconfinement~\cite{Wegner_1971, Wilson_1974, Kogut-Susskind_1975, Kogut_1979, Gregor-Huse-Moessner-Sondhi_2011}.  
 \begin{align*}
-    \Anglelr{e^{\oint_{\de\Gamma}A}} &=
+    \Anglelr{\exp\lr{\oint_{\de\Gamma}A}} &=
     \Anglelr{\prod_{p\in\Gamma}W_p} \\
     &= 
     \Tr\lrm{
@@ -1602,29 +1602,30 @@ The spin correlation of two spins in one $z$-dimer can also be evaluated similar
     \frac{C}{2^{N_d+N_p}}
     \Tr\lrm{
     \lr{\prod_{l\in \de\Gamma_l} \sigma^z_{l_1}\sigma^z_{l_2}}
+    \lr{\prod_{r\in \de\Gamma_r} \sigma^z_{r_1}\sigma^z_{r_2}}
     \lr{\prod_{p\in\Gamma}Q_p}
         \prod_{\anglelr{ij} \in Z} \lr{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}
         \prod_{q}\lr{\mathds{1} + \kappa_J Q_q} 
     } \\
     &=
     \frac{
-        \kappa^{\abs{\de\Gamma_l}} 
+        \kappa^{\abs{\de\Gamma_l}+\abs{\de\Gamma_r}} 
         \lr{\kappa_J^{\abs{\Gamma}} + \kappa_J^{N_p - \abs{\Gamma}}}
         +
-        2 \kappa^{N_d - \abs{\de\Gamma_l}} \kappa_J^{N_p/2 - \abs{\Gamma}}
+        2 \kappa^{N_d - \abs{\de\Gamma_l} - \abs{\de\Gamma_r}} \kappa_J^{N_p/2 - \abs{\Gamma}}
     }
     {
         1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
     }
 \end{align*}
-$\de\Gamma_l$ stands for the left edge\footnote{See Fig.~\ref{fig:lattice}(a). The upper left edge of the shaded area is an example of $\de\Gamma_l$.} of the loop $\de\Gamma$, which consists of $z$-dimers. $\Gamma$ is the area enclosed by the loop $\de\Gamma$. Here we choose a \textit{square} region $\Gamma$ to discuss the expectation value of the Wilson loop. 
+$\de\Gamma_l$ and $\de\Gamma_r$ stand for the left and right edges\footnote{See Fig.~\ref{fig:lattice}(a). The upper left edge of the shaded area is an example of $\de\Gamma_l$.}, respectively, of the loop $\de\Gamma$, which consists of $z$-dimers. $\Gamma$ is the area enclosed by the loop $\de\Gamma$. Here we choose a \textit{square} region $\Gamma$ to discuss the expectation value of the Wilson loop. 
 \[
-\Anglelr{e^{\oint_{\de\Gamma}A}}
+\Anglelr{\exp\lr{\oint_{\de\Gamma}A}}
 \sim
 \left\{
 \begin{array}{lcl}
       e^{-a\abs{\de\Gamma}} & ; & \text{Perimeter law (Deconfined)} \\
-      e^{-b\Gamma} & ; & \text{Area law (Confined)}
+      e^{-b\abs{\Gamma}} & ; & \text{Area law (Confined)}
 \end{array}
 \right.
 \]
