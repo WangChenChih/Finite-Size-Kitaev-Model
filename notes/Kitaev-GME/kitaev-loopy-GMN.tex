@@ -1270,7 +1270,8 @@ Higher-order terms generate longer strings in the direction along $X$ or $Y$, wh
 
 \alert{Can the plaquette projector, which is a topological object, be produced using perturbation theory? It seems that it is a non-perturbative feature of the system.}
 
-For a finite-temperature toric code model, the density matrix is~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2009, Iblisdir-Perez-Garcia-Aguado-Pachos_2010, Nussinov-Ortiz_2009}
+\subsection{Toric Code Model}
+For a finite-temperature toric code model, the density matrix is~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2009, Iblisdir-Perez-Garcia-Aguado-Pachos_2010, Nussinov-Ortiz_2009, Castelnovo-Chamon_2007}
 \begin{align}\label{eq:TC-DM-finite-T}
 \rho 
 &= \frac{1}{Z}\exp\lr{\beta K_m\sum_{p}P_p + \beta K_e\sum_{s}S_s} \nonumber \\
@@ -1311,8 +1312,7 @@ where $\kappa_m \equiv \tanh(\beta K_m)$ and $\kappa_e \equiv \tanh(\beta K_e)$,
     \frac{1}{4}\prod_p\lr{\frac{\mathds{1} + P_p}{2}}
 \prod_s\lr{\frac{\mathds{1} + S_s}{2}}
 \end{equation}
-
-The reduced density matrix of a simply-connected subregion $A$ reads
+The reduced density matrix of a simply-connected subregion $A$ reads~\cite{Castelnovo-Chamon_2007}
 \begin{align}\label{eq:TC-RDM-finite-T}
 \rho_A 
 &= 
@@ -1387,6 +1387,40 @@ The reduced density matrix of a simply-connected subregion $A$ reads
 
 \alert{\textbf{\underline{Question:}} Where does the \textbf{topological projector} come from? Is it possible to get the topological projector from a thermal state by taking the low-temperature limit? It should be, because otherwise we can never reach the topological phase by lowering the temperature in practical experiments.}
 
+% We can apply the replica trick to compute the entropy of the reduced density matrix $\rho_A$, which now contains both thermal and entanglement entropy. First, the replica trick is based on the following formula  
+% \[
+% S_A = -\lim_{n\to 1} \pdif{n}\Tr_A\rho_A^n
+% \]
+% In the toric code model, the trace in the above formula can be computed analytically as follows
+% \begin{align*}
+%     \Tr_A\rho_A^n
+%     &=
+%     \frac{1}{2^{nN^A}}
+%     \sum_{\mathcal{M}_p \subset A} 
+%     \lr{
+%         \frac{ \kappa_m^{\abs{\mathcal{M}_p}} + \kappa_m^{N_p - \abs{\mathcal{M}_p}} }
+%         {
+%         1 + \kappa_m^{N_p}
+%         }
+%         \prod_{p\in\mathcal{M}_p}P_p
+%     }
+%         \sum_{\mathcal{M}_s \subset A} 
+%         \lr{
+%             \frac{ \kappa_e^{\abs{\mathcal{M}_s}} + \kappa_e^{N_s - \abs{\mathcal{M}_s}} }
+%             {
+%             1 + \kappa_e^{N_s}
+%             }
+%             \prod_{s\in\mathcal{M}_s}S_s
+%         }
+% \end{align*}
+
+% The $n=2$ R\'enyi entropy $R^{(2)}_A$ of a simply-connected subregion $A$ can be computed analytically in a straightforward way.
+% \begin{align*}
+%     R^{(2)}_A
+%     &=
+%     -\ln\lr{\Tr_A \rho_A^2}
+% \end{align*}
+
 Consider a subregion $A$ consisting of a single plaquette $p$. The corresponding reduced density matrix is
 \[
 \rho_A = \frac{1}{2^4} 
@@ -1400,6 +1434,86 @@ Consider a subregion $A$ consisting of a single plaquette $p$. The corresponding
 \lr{\mathds{1} + c P_p}
 \]
 
+There is another useful expression of the reduced density matrix that can facilitate the calculation of entropy~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2009, Iblisdir-Perez-Garcia-Aguado-Pachos_2010}. (Before Refs.~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2009, Iblisdir-Perez-Garcia-Aguado-Pachos_2010}, an earlier work by Castelnovo and Chamon has provided a detailed calculation of the entanglement entropy of the toric code model at a finite temperature~\cite{Castelnovo-Chamon_2007}.) A state vector of a toric code model can be expressed as $\ket{\bo{q},w}$, where $\bo{q} = \lr{\bo{q}_e,\bo{q}_m}$ is the configuration of the $e$ and $m$ excitations, and $w$ represents the topological sector in which the state lies. These vectors form a complete basis for representing the operators in the toric code model\footnote{One can analyze the dimension to confirm this claim. The number of distinct vectors $\ket{\bo{q},w}$ is
+\[
+2^{N_s-1} \times 2^{N_p-1} \times 4 = 2^{N},
+\]
+which is indeed equal to the Hilbert space dimension of the spin system. 
+}. For example, the Hamiltonian can be written as 
+\[
+H = \sum_{\bo{q},w} \lr{E_0 + 2K_e\abs{\bo{q}_e} + 2K_m\abs{\bo{q}_m}} \ket{\bo{q},w}\bra{\bo{q},w}.
+\]
+The above expression is diagonal since each basis vector $\ket{\bo{q},w}$ is an eigenvector of the Hamiltonian. Using the basis $\lrg{\ket{\bo{q},w}}$, the thermal state of the toric code model can also be written in a diagonal form
+\[
+\rho = \frac{1}{Z}\sum_{\bo{q},w}e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_e} + 2K_m\abs{\bo{q}_m}}}\ket{\bo{q},w}\bra{\bo{q},w}
+\]
+\alert{(Should we specify the topological sector?)} With the density matrix, the next task we would like to address is to obtain the reduced density matrix. To this end, we can alternatively treat the basis vectors as the final result of applying some unitary operators to the ground state to generate excitations.
+\[
+\ket{\bo{q},w} = \lr{\prod_{l\in\bo{q}_e}\sigma^z_l}\lr{\prod_{l\in\bo{q}_m}\sigma^x_l}\ket{0,w} \equiv U\lr{\bo{q}}\ket{0,w}
+\]
+The unitary operators represented in this form are well separated. 
+\[
+U(\bo{q}) = U_A(\bo{q}_A)U_{\overline{A}}(\bo{q}_{\overline{A}})
+\]
+Note that $\bo{q}_{\overline{A}}$ involves anyons right at the boundary $\de A$. In this way, the reduced density can be expressed as
+\begin{align*}
+    \rho_A
+    &=
+    \Tr_{\overline{A}}\rho \\
+    &=
+    \frac{1}{Z}\sum_{\bo{q},w} 
+    e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_e} + 2K_m\abs{\bo{q}_m}}}
+    U_A(\bo{q}_A)
+        \Tr_{\overline{A}} \lrm{
+        U_{\overline{A}}(\bo{q}_{\overline{A}}) \ket{0,w}\bra{0,w}
+        U_{\overline{A}}(\bo{q}_{\overline{A}})^\dagger}
+    U_A(\bo{q}_A)^\dagger \\
+    &=
+    \frac{1}{Z}\sum_{\bo{q},w} 
+    e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_e} + 2K_m\abs{\bo{q}_m}}}
+    U_A(\bo{q}_A)
+        \underbrace{\Tr_{\overline{A}} \lrm{ \ket{0,w}\bra{0,w}
+        }}_{= \rho^{(0)}_A(w)}
+    U_A(\bo{q}_A)^\dagger \\
+    &=
+    \frac{1}{Z}\sum_{\bo{q},w} 
+    e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_e} + 2K_m\abs{\bo{q}_m}}}
+    \tilde{\rho}^{(0)}_A(\bo{q}_A,w)
+\end{align*}
+In the derivation, $\rho^{(0)}_A(w)$ represents the reduced density matrix of the toric code ground state in the topological sector labeled by $w$, and $\tilde{\rho}^{(0)}_A(\bo{q}_A,w)$ represents the density matrix that has a spectrum identical to $\rho^{(0)}_A(w)$. Furthermore, because every $\tilde{\rho}^{(0)}_A(\bo{q}_A,w)$ lies in subspaces that are orthogonal to each other\footnote{This fact can be confirmed by observing that
+\[\tilde{\rho}^{(0)}_A(\bo{q}_A,w)\tilde{\rho}^{(0)}_A(\bo{q}'_A,w') 
+= 
+\Tr_{\overline{A}}
+\lrm{
+U_A(\bo{q}_A)
+    \ket{0,w}\bra{0,w}
+U_A(\bo{q}_A)^\dagger
+U_A(\bo{q}'_A)
+    \ket{0,w'}\bra{0,w'}
+U_A(\bo{q}'_A)^\dagger
+} = 0\]
+if $(\bo{q}_A,w)$ and $(\bo{q}'_A,w')$ are not identical.}, the summation is actually a direct sum.
+\begin{equation}\label{eq:RDM-TC-spec-exp}
+    \rho_A = 
+    \bigoplus_{\bo{q}_A,w}
+    p(\bo{q}_A)
+    \tilde{\rho}^{(0)}_A(\bo{q}_A,w)
+\end{equation}
+where the probability distribution $p(\bo{q}_A)$ is defined as
+\begin{equation}\label{eq:p}
+    p(\bo{q}_A)
+\equiv
+\frac{1}{Z} 
+    e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_{Ae}} + 2K_m\abs{\bo{q}_{Am}}}}
+    \mathop{\sum_{\bo{q}_{\overline{A}}}}_{ \abs{\bo{q}_{\overline{A}}} + \abs{\bo{q}_{A}} \in \text{even}}
+    e^{-\beta\lr{E_0 + 2K_e\abs{\bo{q}_{\overline{A}e}} + 2K_m\abs{\bo{q}_{\overline{A}m}}}}
+\end{equation}
+With this expression, the von Neumann entropy can be calculated
+\[
+S_A = -\Tr_A\rho_A\ln\rho_A = -4\sum_{\bo{q}_A}p(\bo{q}_A)\ln p(\bo{q}_A) + \underbrace{\Tr_A\rho^{(0)}_A\ln\rho^{(0)}_A}_{\lr{\abs{\de A} - 1}\ln 2}
+\]
+
+\subsection{Extremely Anisotropic Kitaev Model}
 A similar technique can be applied to the Kitaev model in the toric code limit. In the toric code limit, the effective Hamiltonian in the low-energy sector can be written as (up to the fourth order)~\cite{Kitaev_2006}
 \begin{equation}\label{eq:eff-model}
     H_K \approx - J_z \sum_{\anglelr{ij} \in Z} \sigma^z_i\sigma^z_j
@@ -1507,9 +1621,7 @@ Substituting the above identities into the definition of the thermal entropy
 \[
 S = -\Tr \rho\ln\rho = \ln Z - \beta\pdif{\beta}\ln Z 
 \]
-gives an analytical expression for thermal entropy, which is plotted in Fig.~\ref{fig:entropy-sep}. 
-
-For numerical efficiency, we have to use the following property
+gives an analytical expression for thermal entropy\footnote{For numerical efficiency, we have to use the following property
 \[
 \lim_{\beta\to\infty}\lrm{ -\frac{1}{2}\ln\lr{1 - \kappa^2} - \beta J_z \kappa} = -\lim_{\beta\to\infty}\ln\lr{\frac{2e^{\beta  J_z \kappa}}{e^{\beta J_z } + e^{-\beta J_z }}} = -\ln 2
 \]
@@ -1517,6 +1629,7 @@ For numerical efficiency, we have to use the following property
 \[
 \lim_{\beta\to\infty} S = \ln 4
 \]
+}, which is plotted in Fig.~\ref{fig:entropy-sep}. The result manifests a two-stage trend, which seems to be a universal feature of toric-code-like models (See Fig.1 of Ref.~\cite{Castelnovo-Chamon_2007}).
 
 \begin{figure}
     \centering
@@ -1632,10 +1745,10 @@ $\de\Gamma_l$ and $\de\Gamma_r$ stand for the left and right edges\footnote{See 
 \begin{figure}
     \centering
     \includegraphics[width=0.6\linewidth]{figures/frac-sep-fig/wilson_alpha0.500_N1.00e+10.pdf}
-    \caption{The expectation values of the Wilson loop as a function of perimeter at different values of temperature near the first transition point, which is the \textit{melting point} of the static-flux phase. The fitting result indicates that the scaling obeys \textit{area law}, implying that the state enters a \textit{confined phase} near the first transition point.}
+    \caption{The expectation values of the Wilson loop as a function of perimeter at different values of temperature near the first transition point, which is the \textit{melting point} of the static-flux phase. The fitting result indicates that the scaling obeys the \textbf{area law}, implying that the state enters a \textit{confined phase} near the first transition point.}
     \label{fig:wilson}
 \end{figure}
-Fig.~\ref{fig:wilson} shows that the scaling of the Wilson loop obeys the area law near the transition temperature, implying confinement.
+Fig.~\ref{fig:wilson} shows that the scaling of the Wilson loop obeys the \textbf{area law} near and beyond the transition temperature, implying confinement when the static-flux phase is destroyed.
 
 \section{Green's Function}
 \cite{Takegami-Morinari_2025}
