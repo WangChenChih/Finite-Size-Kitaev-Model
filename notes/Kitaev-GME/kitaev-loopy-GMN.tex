@@ -85,6 +85,11 @@
 \newcommand{\norm}[1]{\left\lVert#1\right\rVert}
 \newcommand{\tcor}[2]{\langle -ic_{#1}c_{#2} \rangle_M}
 
+\newcommand{\p}{$+$}
+\newcommand{\m}{$-$}
+\newcommand{\e}{even}
+\newcommand{\od}{odd}
+
 \newcommand{\arrequ}[1]{\begin{aligned}#1\end{aligned}}
 
 \newcommand{\Qcirc}[1]{\begin{minipage}[h]{0.7cm}
@@ -1506,7 +1511,7 @@ where the probability distribution $p(\bo{q}_A)$ is defined as
 \frac{1}{Z} 
     e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_{Ae}} + 2K_m\abs{\bo{q}_{Am}}}}
     \mathop{\sum_{\bo{q}_{\overline{A}}}}_{ \abs{\bo{q}_{\overline{A}}} + \abs{\bo{q}_{A}} \in \text{even}}
-    e^{-\beta\lr{E_0 + 2K_e\abs{\bo{q}_{\overline{A}e}} + 2K_m\abs{\bo{q}_{\overline{A}m}}}}
+    e^{-2\beta\lr{K_e\abs{\bo{q}_{\overline{A}e}} + K_m\abs{\bo{q}_{\overline{A}m}}}}
 \end{equation}
 With this expression, the von Neumann entropy can be calculated
 \[
@@ -1565,9 +1570,13 @@ where the shorthand notations are $\kappa \equiv \tanh(\beta J_z )$ and $\kappa_
     &=
     \frac{1}{1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}}
     \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}{2}}
-    \prod_{p}\lr{\frac{\mathds{1} + \kappa_J Q_p}{2}} 
+    \prod_{p}\lr{\frac{\mathds{1} + \kappa_J Q_p}{2}} \nonumber\\
+    &\equiv
+    D(\beta)
+    \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p}\lr{\frac{\mathds{1} + \kappa_J Q_p}{2}},
 \end{align}
-Taking the low-temperature limit, we obtain
+where we have defined a shorthand notation for the temperature-dependent prefactor $D(\beta)\equiv \lr{1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}}^{-1}$. Taking the low-temperature limit, we obtain
 \[
 \lim_{\beta\to\infty}\rho
 =
@@ -1748,7 +1757,170 @@ $\de\Gamma_l$ and $\de\Gamma_r$ stand for the left and right edges\footnote{See 
     \caption{The expectation values of the Wilson loop as a function of perimeter at different values of temperature near the first transition point, which is the \textit{melting point} of the static-flux phase. The fitting result indicates that the scaling obeys the \textbf{area law}, implying that the state enters a \textit{confined phase} near the first transition point.}
     \label{fig:wilson}
 \end{figure}
-Fig.~\ref{fig:wilson} shows that the scaling of the Wilson loop obeys the \textbf{area law} near and beyond the transition temperature, implying confinement when the static-flux phase is destroyed.
+Fig.~\ref{fig:wilson} shows that the scaling of the Wilson loop obeys the \textbf{area law} near and above the transition temperature, implying confinement when the static-flux phase is destroyed.
+
+Here, we try to use the method proposed in Ref.~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2009, Iblisdir-Perez-Garcia-Aguado-Pachos_2010, Castelnovo-Chamon_2007} to discuss the topological entanglement entropy as a function of the temperature.
+\begin{align*}
+    \varsigma^\mu_{l} \rho_0 \varsigma^\mu_{l} 
+    &\propto 
+    \varsigma^\mu 
+    \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p}\lr{\frac{\mathds{1} + W_p}{2}} \varsigma^\mu \\
+    &=
+    D(\beta)
+    \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p\notin \mathcal{N}_{TC}^\mu(l)}\lr{\frac{\mathds{1} +  W_p}{2}}
+    \prod_{p\in \mathcal{N}_{TC}^\mu(l)}\lr{\frac{\mathds{1} -  W_p}{2}}
+\end{align*}
+where $\rho_0$ denotes the density matrix of the ground state, and $\mu = x,z$. In the toric code limit, we can define a set of extended Pauli operators~\cite{Vidal-Schmidt-Dusuel_2008} as follows,
+\begin{equation}\label{ExtendedPauliOperators.e}
+\begin{aligned}
+& \varsigma^{(1)x} \equiv \sigma_A^x\otimes \sigma_B^x \\
+& \varsigma^{(2)x} \equiv -\sigma_A^y\otimes \sigma_B^y
+\end{aligned} \;\;,\;\; \begin{aligned}
+& \varsigma^{(1)y} \equiv \sigma_A^x\otimes \sigma_B^y \\
+& \varsigma^{(2)y} \equiv \sigma_A^y\otimes \sigma_B^x
+\end{aligned} \;\;,\;\; \begin{aligned}
+& \varsigma^{(1)z} \equiv \mathds{1}_A\otimes \sigma_B^z \\
+& \varsigma^{(2)z} \equiv \sigma_A^z\otimes \mathds{1}_B
+\end{aligned} \;\;,\;\; \begin{aligned}
+& \mathds{1}^{(1)} \equiv \mathds{1}_A\otimes \mathds{1}_B \\
+& \mathds{1}^{(2)} \equiv \sigma_A^z\otimes \sigma_B^z
+\end{aligned}
+\end{equation}
+$W_p = \varsigma^{(2)y}_{l}\varsigma^{(1)y}_{r}\varsigma^{(1)z}_u\varsigma^{(2)z}_d$ and $\sigma^z_1\sigma^z_2 = \mathds{1}^{(2)}$. Because $\varsigma^\mu$ is unitary, the operator $\varsigma^\mu \rho_0 \varsigma^\mu$ is still a pure state. $\varsigma$ operators represent a closed algebra, and we cannot obtain a single Pauli spin by combining the $\varsigma$ operators. In contrast, $\varsigma$ can be composed by assembling $\sigma$'s. For this reason, we will only consider $\sigma$ to avoid overcounting.
+
+\begin{align*}
+    \sigma^\mu_{l} \rho_0 \sigma^\mu_{l} 
+    &\propto 
+    D(\beta)\sigma^\mu 
+    \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p}\lr{\frac{\mathds{1} + W_p}{2}} \sigma^\mu \\
+    &=
+    D(\beta)
+    \lr{\frac{\mathds{1} - \sigma^z_{l_1}\sigma^z_{l_2}}{2}}
+    \prod_{\anglelr{ij} \neq l} \lr{\frac{\mathds{1} + \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p\notin \mathcal{N}_K^\mu(l)}\lr{\frac{\mathds{1} + W_p}{2}}
+    \prod_{p\in \mathcal{N}_K^\mu(l)}\lr{\frac{\mathds{1} -  W_p}{2}}
+\end{align*}
+where $\mu = x,y$. Note that $\sigma^z = \varsigma^z$. A single Pauli $\sigma^\mu$ breaks a $z$-dimer and creates one $e$-particle and one $m$-particle at the same time if $\mu\neq z$. The density matrix after the above transformation still commutes with the low-energy effective Hamiltonian of the Kitaev model in the toric code limit since it commutes with both $\sigma^z_1\sigma^z_2$ and $W_p$, rendering the dimers and $\mathbb{Z}_2$ fluxes good quantum numbers as usual. Therefore, $\varsigma^\mu\ket{0,w}$ and $\sigma^\mu\ket{0,w}$ are still eigenvectors of the Hamiltonian. They are referred to as excited states with broken dimers and flipped $\mathbb{Z}_2$ fluxes as their excitations. The analysis of dimension implies that the states created by applying Pauli spins to the ground state form a complete basis because states with different configurations of broken $z$-dimers and $e,m$-particles are linearly independent and orthogonal to each other.
+\[
+\lr{\underbrace{2^{N_d-1} \times 2^{N_p-2}}_{\text{odd}} + \underbrace{2^{N_d-1} \times 2^{N_p-2}}_{\text{even}}} \times 4 = 2^N
+\]
+The first term is the number of ways to create an odd number of broken $z$-dimers and an odd number of $e$-particles and $m$-particles. It is topologically forbidden to create an even number of broken $z$-dimers and an odd number of $e$-particles and $m$-particles simultaneously, and vice versa. In other words, if the configuration of the broken $z$-dimers and $e$ and $m$ particles is denoted by $\bo{q} = \lr{\bo{q}_d, \bo{q}_e,\bo{q}_m} \equiv \lr{\bo{q}_d, \bo{q}_p}$, then conditions (i) $\lr{\abs{\bo{q}_d} + \abs{\bo{q}_e}} \in \text{even}$ and (ii) $\lr{\abs{\bo{q}_d} + \abs{\bo{q}_m}} \in \text{even}$ are required. Therefore, the reduced density matrix of the Kitaev model in the toric code limit at a finite temperature should take the same form as Eq.~\eqref{eq:RDM-TC-spec-exp}.
+\begin{equation}\label{eq:RDM-kitaev-spec-exp}
+    \rho_A = 
+    \bigoplus_{\bo{q}_A,w}
+    p(\bo{q}_A)
+    \tilde{\rho}^{(0)}_A(\bo{q}_A,w)
+\end{equation}
+where the probability distribution $p(\bo{q}_A)$ is defined as
+\begin{equation}\label{eq:kitaev-p}
+    p(\bo{q}_A)
+\equiv
+\frac{1}{Z} 
+    e^{-\beta \lr{E_0 + 2J_z\abs{\bo{q}_{Ad}} + 2J_{\mrm{eff}}\abs{\bo{q}_{Ap}}}}
+    \sum'_{\bo{q}_{\overline{A}}}
+    e^{-2\beta\lr{J_z \abs{\bo{q}_{\overline{A}d}} + J_{\mrm{eff}}\abs{\bo{q}_{\overline{A}p}}}},
+\end{equation}
+where the prime symbol on top of the summation indicates summing over configurations that satisfy the conditions. In the following, we calculate the value of $p(\bo{q}_A)$ in different situations.
+\begin{enumerate}
+    %\item[(i)] \textbf{$\abs{\bo{q}_{Ad}}\in \text{even}$ and $\abs{\bo{q}_{Ap}}\in \text{even}$:}
+    \item[(i)] \textbf{$\abs{\bo{q}_{Ad}}\in \text{even}$, $\abs{\bo{q}_{Ae}}\in \text{even}$, and $\abs{\bo{q}_{Am}}\in \text{even}$:}
+
+        Define $\gamma_z \equiv e^{-2\beta J_z}$ and $\gamma_{p} \equiv e^{-2\beta J_{\mrm{eff}}}$
+
+        \begin{align*}
+            \sum'_{\bo{q}_{\overline{A}}}
+            e^{-2\beta\lr{J_z \abs{\bo{q}_{\overline{A}d}} + J_{\mrm{eff}}\abs{\bo{q}_{\overline{A}p}}}}
+            &= \sum'_{\bo{q}_{\overline{A}}} \gamma_d^{\abs{\bo{q}_{\overline{A}d}}} \gamma_p^{\abs{\bo{q}_{\overline{A}p}}} \\
+            &=
+            \lr{
+            \sum_{\bo{q}_{\overline{A}d} \in \text{even}} \gamma_d^{\abs{\bo{q}_{\overline{A}d}}}
+            \sum_{\bo{q}_{\overline{A}e}\in \text{even}}
+            \gamma_p^{\abs{\bo{q}_{\overline{A}e}}}
+            \sum_{\bo{q}_{\overline{A}m}\in \text{even}}
+            \gamma_p^{\abs{\bo{q}_{\overline{A}m}}} 
+            }   \\
+                & \hspace{1cm} +
+                \lr{ \sum_{\bo{q}_{\overline{A}d} \in \text{odd}} \gamma_d^{\abs{\bo{q}_{\overline{A}d}}}
+                \sum_{\bo{q}_{\overline{A}e}\in \text{odd}}
+                \gamma_p^{\abs{\bo{q}_{\overline{A}e}}}
+                \sum_{\bo{q}_{\overline{A}m}\in \text{odd}}
+                \gamma_p^{\abs{\bo{q}_{\overline{A}m}}} 
+                } 
+        \end{align*}
+
+        The above series have closed forms according to some useful identities used in Ref.~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2010}
+        \begin{equation}\label{eq:sum-f-def}
+            \sum_{\bo{q}_{\overline{A}d} \in \binom{\text{even}}{\text{odd}} } \gamma_d^{\abs{\bo{q}_{\overline{A}d}}}
+            =
+            \sum_{k\in \binom{\text{even}}{\text{odd}} }^{N_d} \binom{N_d}{k} \gamma_d^{k}
+            =
+            \frac{(1+\gamma_d)^{N_d} \pm (1-\gamma_d)^{N_d}}{2}
+            \equiv
+            f_{\pm}(\gamma_d,N_d)
+        \end{equation}
+
+        \[
+        \left\{
+        \begin{aligned}
+            & \sum_{k=0}^{N} \binom{N}{k}x^k = (1 + x)^N \\
+            & \sum_{k \in \binom{\text{even}}{\text{odd}}}^{N}\binom{N}{k}x^k = \frac{1}{2}\sum_{k=0}^{N}\binom{N}{k}\lr{x^k \pm (-x)^k} = \frac{(1+x)^N \pm (1-x)^N}{2} 
+        \end{aligned}
+        \right.
+        \]
+        Altogether, we obtain
+        \[
+        \sum'_{\bo{q}_{\overline{A}}}
+            e^{-2\beta\lr{J_z \abs{\bo{q}_{\overline{A}d}} + J_{\mrm{eff}}\abs{\bo{q}_{\overline{A}p}}}}
+        =
+        f_+(N_d,\gamma_d)\lr{f_+(N_p,\gamma_p)}^2 + f_-(N_d,\gamma_d)\lr{f_-(N_p,\gamma_p)}^2
+        \]
+
+    \item[(ii)] \textbf{General Cases:}
+
+        \begin{align*}
+            \sum'_{\bo{q}_{\overline{A}}}
+                e^{-2\beta\lr{J_z \abs{\bo{q}_{\overline{A}d}} + J_{\mrm{eff}}\abs{\bo{q}_{\overline{A}p}}}}
+            =
+            &f_+(N_d,\gamma_d)f_{s_1}(N_p,\gamma_p)f_{s_2}(N_p,\gamma_p) \\
+            & \quad + 
+            f_-(N_d,\gamma_d)f_{s_3}(N_p,\gamma_p)f_{s_4}(N_p,\gamma_p)
+        \end{align*}
+
+        \begin{table}[h]
+            \centering
+            \begin{tabular}{ccc|cccc}
+            \hline
+            \hline
+                $\abs{\bo{q}_{Ad}}$ & $\abs{\bo{q}_{Ae}}$ & $\abs{\bo{q}_{Am}}$ & $s_1$ & $s_2$ & $s_3$ & $s_3$\\
+            \hline
+                \e & \e & \e & \p & \p & \m & \m \\
+                \e & \e & \od & \p & \m & \m & \p \\
+                \e & \od & \e & \m & \p & \p & \m \\
+                \e & \od & \od & \m & \m & \p & \p \\
+                \od & \e & \e & \m & \m & \p & \p \\
+                \od & \e & \od & \m & \p & \p & \m \\
+                \od & \od & \e & \p & \m & \m & \p \\
+                \od & \od & \od & \p & \p & \m & \m \\
+            \hline
+            \hline
+            \end{tabular}
+            \caption{Dependence of the types of functions on the configuration $\bo{q}_A$.}
+            \label{tab:sign-table}
+        \end{table}
+\end{enumerate}
+
+\textit{Topological quantum mutual information} is defined as follows
+\[
+I_{\mrm{topo}} \equiv I_A + I_B + I_C - I_{AB} - I_{BC} - I_{CA} + I_{ABC}
+\]
+where $I_{R}$ is the quantum mutual information between the subregion $R$ and its environment $\overline{R}$:
+\[
+I_R \equiv S_R + S_{\overline{R}} - S_{\mrm{thermal}}
+\]
+where $S_{\mrm{thermal}}$ is the thermal entropy of the entire system. If the density matrix is a pure state, then the value of $I_{\mrm{topo}}$ is twice the topological entanglement entropy $S_{\mrm{topo}}$ defined in Refs.~\cite{Kitaev-Preskill_2006, Levin-Wen_2006}.
 
 \section{Green's Function}
 \cite{Takegami-Morinari_2025}
