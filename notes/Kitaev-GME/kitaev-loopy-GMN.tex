@@ -1252,7 +1252,7 @@ Consider a 2-qubit system. A possible decomposition of the density matrix can be
 =
 \sum_{a} s_{a} [O_1]_a \otimes [O_2]_a
 \end{equation}
-The reduced density matrix $\rho_1$ of the first qubit can be obtained by taking the partial trace over the second qubit,
+Note that this decomposition \textbf{may not} be SVD. To make the result of Eq.~\eqref{eq:rho-tensor-decompose} resemble a separated state, we treat $\lrg{s_a}$ as a probability distribution\footnote{Remember, a valid probability distribution should satisfy (i) $s_a\geq 0$ and (ii) $\sum_a s_a = 1$.}, and we anticipate $[O_1]_a$ and $[O_2]_a$ to be density matrices. The reduced density matrix $\rho_1$ of the first qubit can be obtained by taking the partial trace over the second qubit,
 \[
 \rho_1 
 = \begin{tikzpicture}[tensornetwork]
@@ -1364,7 +1364,43 @@ We also have the constraint for $\lambda$ vectors derived from the normalization
 =
 1
 \]
-If such a state is genuinely entangled, then there does not exist a decomposition Eq.~\eqref{eq:rho-tensor-decompose} in which both operators $O_1$ and $O_2$ are valid density matrices.
+If such a state is \textit{genuinely entangled}, then there does \textbf{not} exist a decomposition Eq.~\eqref{eq:rho-tensor-decompose} in which both operators $[O_1]_a$ and $[O_2]_a$ are valid density matrices and $\lrg{s_a}$ is a probability distribution. 
+
+If every $[O_1]_a$ and $[O_2]_a$ is a valid density matrix, then the normalization condition leads to the following constraints
+\[
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (ln) at (-0.6,0.8);
+    \coordinate (ls) at (-0.6,-0.8);
+    \coordinate (n) at (0,0.8);
+    \coordinate (s) at (0,-0.8);
+    \node[wtensor] (O1) at (0, 0) {\(O_1\)};
+        \draw[rounded corners] (O1.north) -- (n) -- (ln) -- (ls) -- (s) -- (O1.south);
+        \draw (O1.east) -- node[above, xshift=2pt, yshift=-4pt]{\(\scriptstyle a\)} +(0.5, 0) ;
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \node[beadtensor, label={left}:\(\lambda_1\)] (lam) at (0,0) {};
+        \draw (lam) -- node[above, xshift=2pt, yshift=-4pt]{\(\scriptstyle a\)} +(0.5, 0);
+\end{tikzpicture}
+= 1 \; \forall a
+\;,
+\qquad
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (ln) at (0.6,0.8);
+    \coordinate (ls) at (0.6,-0.8);
+    \coordinate (n) at (0,0.8);
+    \coordinate (s) at (0,-0.8);
+    \node[wtensor] (O2) at (0, 0) {\(O_2\)};
+        \draw[rounded corners] (O2.north) -- (n) -- (ln) -- (ls) -- (s) -- (O2.south);
+        \draw (O2.west) -- node[above, xshift=-2pt, yshift=-4pt]{\(\scriptstyle a\)} +(-0.5, 0) ;
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \node[beadtensor, label={right}:\(\lambda_2\)] (lam) at (0,0) {};
+        \draw (lam) -- node[above, xshift=-2pt, yshift=-4pt]{\(\scriptstyle a\)} +(-0.5, 0);
+\end{tikzpicture}
+= 1 \; \forall a
+\]
 
 \subsection{Isolated String Decomposition}
 Suppose that the density matrix Eq.~\eqref{eq:string-expansion} can be decomposed as follows
