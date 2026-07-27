@@ -1056,6 +1056,45 @@ where $\ket{[ij]} \equiv \frac{1}{\sqrt{2}}\lr{\ket{\uparrow_i \downarrow_j} - \
 \ket{[ij]}\bra{[ij]} = \frac{1}{2^2}\lr{\mathds{1} - \bog{\sigma}\cdot\bog{\sigma}}
 \]
 
+\subsection{Majumdar-Ghosh State, MPS Representation, and Biseparability}
+Consider a \textit{Majumdar-Ghosh state}~\cite{Majumdar-Ghosh_1969}, a superposition of two VBS states on a 1D spin-1/2 chain where one of the states differs from the other by a translation of one site, 
+\[
+\ket{\psi} = \frac{1}{\sqrt{2}}\ket{\cdots[12][34][56]\cdots} + \frac{1}{\sqrt{2}}\ket{\cdots [23][45][67]\cdots}
+\]
+which is similar to the wave function of a benzene molecule. Such a state has an MPS representation with bond dimension $\chi=3$~\cite{Perez-Garcia-Verstraete-Wolf-Cirac_2007}. 
+\[
+\ket{\psi} = \Tr\lr{\cdots\ket{A_1}\ket{A_2}\ket{A_3}\cdots}
+\]
+where each ket symbol is represented by a matrix with spin states as its elements,
+\[
+\ket{A_i} \equiv \sum_{s_i = \uparrow/\downarrow} \ket{s_i}A^{s_i}
+=
+\frac{1}{\sqrt{2}}
+\begin{pmatrix}
+    0 & \ket{\uparrow}_i & 0 \\
+    \ket{\downarrow}_i & 0 & -\ket{\uparrow}_i \\
+    0 & \ket{\downarrow}_i & 0
+\end{pmatrix}
+\]
+with the matrices defined as
+\[
+A^{\uparrow} = 
+\frac{1}{\sqrt{2}}
+\begin{pmatrix}
+    0 & 1 & 0 \\
+    0 & 0 & -1 \\
+    0 & 0 & 0
+\end{pmatrix}
+\quad,\quad
+A^{\downarrow} = 
+\frac{1}{\sqrt{2}}
+\begin{pmatrix}
+    0 & 0 & 0 \\
+    1 & 0 & 0 \\
+    0 & 1 & 0
+\end{pmatrix}
+\]
+
 \subsection{Isolated String Decomposition}
 Suppose that the density matrix Eq.~\eqref{eq:string-expansion} can be decomposed as follows
 \begin{equation}\label{eq:string-decomposition}
