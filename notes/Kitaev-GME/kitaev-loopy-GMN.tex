@@ -29,6 +29,9 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 
+\usepackage{tensor-network}
+\tnsetup{tensorsize=16pt, xscale=0.9, yscale=0.6, outer ysep=7pt}
+
 \newtheorem{theorem}{Theorem}[section]
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
@@ -81,6 +84,7 @@
 \newcommand{\alert}[1]{{\color{red}#1}}
 \newcommand{\alertV}[1]{{\color{violet}#1}}
 \newcommand{\Tr}{\mrm{Tr}}
+\newcommand{\tTr}{\mrm{tTr}}
 \newcommand{\tr}{\mrm{tr}}
 \newcommand{\norm}[1]{\left\lVert#1\right\rVert}
 \newcommand{\tcor}[2]{\langle -ic_{#1}c_{#2} \rangle_M}
@@ -1061,13 +1065,13 @@ Consider a \textit{Majumdar-Ghosh state}~\cite{Majumdar-Ghosh_1969}, a superposi
 \[
 \ket{\psi} = \frac{1}{\sqrt{2}}\ket{\cdots[12][34][56]\cdots} + \frac{1}{\sqrt{2}}\ket{\cdots [23][45][67]\cdots}
 \]
-which is similar to the wave function of a benzene molecule. Such a state has an MPS representation with bond dimension $\chi=3$~\cite{Perez-Garcia-Verstraete-Wolf-Cirac_2007}. 
+which is similar to the wave function of a benzene molecule. Such a state has an MPS representation of bond dimension $\chi=3$~\cite{Perez-Garcia-Verstraete-Wolf-Cirac_2007}. 
 \[
-\ket{\psi} = \Tr\lr{\cdots\ket{A_1}\ket{A_2}\ket{A_3}\cdots}
+\ket{\psi} = \tTr\lr{\cdots\ket{T_1}\ket{T_2}\ket{T_3}\cdots}
 \]
-where each ket symbol is represented by a matrix with spin states as its elements,
+where $\tTr$ only contracts virtual indices, and each ket symbol is represented by a matrix with spin states as its elements,
 \[
-\ket{A_i} \equiv \sum_{s_i = \uparrow/\downarrow} \ket{s_i}A^{s_i}
+\ket{T_i} \equiv \sum_{s_i = \uparrow/\downarrow} \ket{\sigma_i}T^{\sigma_i}
 =
 \frac{1}{\sqrt{2}}
 \begin{pmatrix}
@@ -1078,7 +1082,7 @@ where each ket symbol is represented by a matrix with spin states as its element
 \]
 with the matrices defined as
 \[
-A^{\uparrow} = 
+T^{\uparrow} = 
 \frac{1}{\sqrt{2}}
 \begin{pmatrix}
     0 & 1 & 0 \\
@@ -1086,7 +1090,7 @@ A^{\uparrow} =
     0 & 0 & 0
 \end{pmatrix}
 \quad,\quad
-A^{\downarrow} = 
+T^{\downarrow} = 
 \frac{1}{\sqrt{2}}
 \begin{pmatrix}
     0 & 0 & 0 \\
@@ -1094,6 +1098,273 @@ A^{\downarrow} =
     0 & 1 & 0
 \end{pmatrix}
 \]
+With the MPS representation of the state, the density matrix can then be written as an MPO
+\[
+\rho = \ket{\psi}\bra{\psi} = \tTr\lr{\cdots \hat{T}_1\hat{T}_2\hat{T}_3 \cdots}
+\]
+where each $\hat{T}_i$, defined as
+\[
+\hat{T}_i \equiv \ket{T_i}\otimes \bra{T_i} = \sum_{\sigma_i\sigma'_i} \lrm{T^{\sigma_i}\otimes \lr{T^{\sigma'_i}}^\dagger} \ket{\sigma_i}\bra{\sigma'_i}, 
+\]
+is a $\chi^2\times \chi^2$ matrix with operators as its elements.
+
+In the tensor-network representation, the reduced density matrix reads
+\begin{align}\label{eq:TN-RDM}
+\rho_A 
+= 
+\underbrace{
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (T1) at (1, 0.75) {\(T\)};
+        \draw (T1.north) -- +(0, 0.5);
+    \node[wtensor] (T2) at (2, 0.75) {\(T\)};
+        \draw (T2.north) -- +(0, 0.5);
+        \draw (T1.east) -- (T2.west);
+    \node[notensor] (dots1) at (3, 0.75) {\(\ldots\)};
+        \draw (T2.east) -- (dots1.west);
+    \node[wtensor] (T3) at (4, 0.75) {\(T\)};
+        \draw (T3.north) -- +(0, 0.5);
+        \draw (dots1.east) -- (T3.west);
+    %%%%%%%%%%%%%%%%%%%%%%
+    \node[wtensor] (T1conj) at (1, -0.75) {\(T\)};
+        \draw (T1conj.south) -- +(0, -0.5);
+    \node[wtensor] (T2conj) at (2, -0.75) {\(T\)};
+        \draw (T2conj.south) -- +(0, -0.5);
+        \draw (T1conj.east) -- (T2conj.west);
+    \node[notensor] (dots2) at (3, -0.75) {\(\ldots\)};
+        \draw (T2conj.east) -- (dots2.west);
+    \node[wtensor] (T3conj) at (4, -0.75) {\(T\)};
+        \draw (T3conj.south) -- +(0, -0.5);
+        \draw (dots2.east) -- (T3conj.west);
+    %%%%%%%%%%%%%%%%%%%%%%
+    \node[beadtensor, label={left}:\(\Lambda_L\)] (lambdaL) at (0.3,0) {};
+        \draw[rounded corners] (T1.west) -- (T1.west -| lambdaL.north) -- (lambdaL.north);
+        \draw[rounded corners] (T1conj.west) -- (T1conj.west -| lambdaL.south) -- (lambdaL.south);
+    \node[beadtensor, label={right}:\(\Lambda_R\)] (lambdaR) at (4+0.7,0) {};
+        \draw[rounded corners] (T3.east) -- (T3.east -| lambdaR.north) -- (lambdaR.north);
+        \draw[rounded corners] (T3conj.east) -- (T3conj.east -| lambdaR.south) -- (lambdaR.south);
+\end{tikzpicture}
+}_{\text{Subregion $A$}}
+&\equiv
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (OL) at (0,0) {\(O_L\)};
+        \draw (OL.north) -- +(0, 0.5);
+        \draw (OL.south) -- +(0, -0.5);
+    \node[wtensor] (O1) at (1,0) {\(O\)};
+        \draw (O1.north) -- +(0, 0.5);
+        \draw (O1.south) -- +(0, -0.5);
+        \draw (OL.east) -- (O1.west);
+    \node[notensor] (dots) at (2,0) {\(\cdots\)};
+        \draw (O1.east) -- (dots.west);
+    \node[wtensor] (OR) at (3,0) {\(O_R\)};
+        \draw (OR.north) -- +(0, 0.5);
+        \draw (OR.south) -- +(0, -0.5);
+        \draw (dots.east) -- (OR.west);
+\end{tikzpicture} \nonumber \\
+&=
+\sum_{\lrg{a}}
+\lrm{O_L}_{a_0} \otimes \lrm{O}_{a_0,a_1} \otimes  \cdots \otimes \lrm{O_R}_{a_{N^A}}
+\end{align}
+where $\Lambda$ satisfies the self-consistent eigenvalue equation
+\[
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (T1) at (0, 0.75) {\(T\)};
+    \node[wtensor] (T1conj) at (0, -0.75) {\(T\)};
+    \node[beadtensor, label={right, text depth=}:\(\Lambda_R\)] (rho) at (0.75, 0) {};
+        \draw (T1.south) -- (T1conj.north);
+        \draw[rounded corners] (T1.east) -- (T1.east -| rho.north) -- (rho) -- (rho.south |- T1conj.east) -- (T1conj.east);
+        \draw (T1.west) -- +(-0.5, 0);
+        \draw (T1conj.west) -- +(-0.5, 0);
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (T1) at (0, 0.75) {};
+    \coordinate (T1conj) at (0, -0.75) {};
+    \node[beadtensor, label={right, text depth=}:\(\Lambda_R\)] (rho) at (0.75, 0) {};
+    \draw[rounded corners] (rho.north) -- (rho.north |- T1.east) -- +(-0.5, 0);
+    \draw[rounded corners] (rho.south) -- (rho.south |- T1conj.east) -- +(-0.5, 0);
+\end{tikzpicture}
+,
+\qquad
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (T1) at (0.75, 0.75) {\(T\)};
+    \node[wtensor] (T1conj) at (0.75, -0.75) {\(T\)};
+    \node[beadtensor, label={left, text depth=}:\(\Lambda_L\)] (rho) at (0, 0) {};
+    \draw (T1.south) -- (T1conj.north);
+    \draw[rounded corners] (T1.west) -- (T1.west -| rho.north) -- (rho) -- (rho.south |- T1conj.west) -- (T1conj.west);
+    \draw (T1.east) -- +(0.5, 0);
+    \draw (T1conj.east) -- +(0.5, 0);
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (T1) at (0, 0.75) {};
+    \coordinate (T1conj) at (0, -0.75) {};
+    \node[beadtensor, label={left, text depth=}:\(\Lambda_L\)] (rho) at (0.75, 0) {};
+    \draw[rounded corners] (rho.north) -- (rho.north |- T1.east) -- +(0.5, 0);
+    \draw[rounded corners] (rho.south) -- (rho.south |- T1conj.east) -- +(0.5, 0);
+\end{tikzpicture}
+,
+\qquad
+\braket{\psi}{\psi}
+=
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (T1) at (0, 0.75) {};
+    \coordinate (T1conj) at (0, -0.75) {};
+    \node[beadtensor, label={left, text depth=}:\(\Lambda_R\)] (rho_R) at (0, 0) {};
+    \node[beadtensor, label={right, text depth=}:\(\Lambda_L\)] (rho_L) at (1, 0) {};
+    \draw[rounded corners] (rho_R.north) -- (rho_R.north |- T1.east) -- +(0.5, 0);
+    \draw[rounded corners] (rho_R.south) -- (rho_R.south |- T1conj.east) -- +(0.5, 0);
+    \draw[rounded corners] (rho_L.north) -- (rho_L.north |- T1.east) -- +(-0.5, 0);
+    \draw[rounded corners] (rho_L.south) -- (rho_L.south |- T1conj.east) -- +(-0.5, 0);
+\end{tikzpicture}
+=
+1
+\]
+Although Eq.~\eqref{eq:TN-RDM} resembles the form of a separable state, we have to point out that each operator $\lrm{O}_{a,a'}$ is \textit{not} a density matrix. Therefore, the tensor network representation, at this stage, doesn't do much to diagnose separability.
+
+Consider a 2-qubit system. A possible decomposition of the density matrix can be graphically represented as follows,
+\begin{equation}\label{eq:rho-tensor-decompose}
+\rho
+=
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (L) at (0,1);
+    \coordinate (R) at (1,1);
+    \coordinate (Ls) at (0,1);
+    \coordinate (Rs) at (1,1);
+    \node[widetensor=2] (rho) at (0.5,0) {\(\rho\)};
+        \draw (rho.north -| L) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_1\)};
+        \draw (rho.north -| R) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_2\)};
+        \draw (rho.south -| Ls) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_1\)};
+        \draw (rho.south -| Rs) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_2\)};
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (O1) at (0,0) {\(O_1\)};
+    % \node[dnodetensor, label={above}:\(s\)] (sch) at (1,0) {};
+    \node[dtensor] (sch) at (1,0) {\(s\)};
+    \node[wtensor] (O2) at (2,0) {\(O_2\)};
+    \draw (O1.east) -- (sch) ;
+    \draw (sch) -- (O2.west) ;
+    \draw (O1.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_1\)} ;
+    \draw (O1.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_1\)};
+    \draw (O2.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_2\)};
+    \draw (O2.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_2\)};
+\end{tikzpicture}
+=
+\sum_{a} s_{a} [O_1]_a \otimes [O_2]_a
+\end{equation}
+The reduced density matrix $\rho_1$ of the first qubit can be obtained by taking the partial trace over the second qubit,
+\[
+\rho_1 
+= \begin{tikzpicture}[tensornetwork]
+  \coordinate (rn) at (1.75,0.8);
+  \coordinate (rs) at (1.75,-0.8);
+  \coordinate (Rt) at (1,0.8);   % Top right corner above the node
+  \coordinate (Rb) at (1,-0.8);  % Bottom right corner below the node
+  \coordinate (L) at (0,1);
+  \coordinate (Ls) at (0,1);
+
+  \node [widetensor=2] (rho) at (0.5,0) {$\rho$};
+
+  % Left legs (uncontracted index \sigma_1 and \sigma'_1)
+  \draw (rho.north -| L) -- +(0, 0.5) node [left] {$\scriptstyle \sigma'_1$};
+  \draw (rho.south -| Ls) -- +(0, -0.5) node [left] {$\scriptstyle \sigma_1$};
+
+  % Partial trace with straight exits above and below the block
+  \draw [rounded corners=5pt] (rho.north -| Rt) -- (Rt) -- (rn) -- (rs) -- (Rb) -- (rho.south -| Rb);
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (L) at (0,1);
+    \coordinate (Ls) at (0,1);
+    \coordinate (rn) at (1+1.6,0.8);
+    \coordinate (rs) at (1+1.6,-0.8);
+    \coordinate (Rt) at (1+1,0.8);   % Top right corner above the node
+    \coordinate (Rb) at (1+1,-0.8);  % Bottom right corner below the node
+    \node[wtensor] (O1) at (0,0) {\(O_1\)};
+    \node[dtensor] (sch) at (1,0) {\(s\)};
+    \node[wtensor] (O2) at (2,0) {\(O_2\)};
+        \draw (O1.east) -- (sch);
+        \draw (sch) -- (O2.west) ;
+        \draw (O1.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_1\)} ;
+        \draw (O1.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_1\)};
+        %\draw (O2.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma_1\)};
+        %\draw (O2.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_2\)};
+
+        \draw[rounded corners] (O2.north) -- (Rt) -- (rn) -- (rs) -- (Rb) -- (O2.south);
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (O1) at (0,0) {\(O_1\)};
+    \node[dtensor] (sch) at (1,0) {\(s\)};
+    \node[beadtensor, label={right}:\(\lambda_2\)] (lam) at (1.75,0) {};
+        \draw (O1.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_1\)};
+        \draw (O1.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_1\)};
+        \draw (O1.east) -- (sch);
+        \draw (sch) -- (lam);
+\end{tikzpicture}
+\]
+Similarly, for $\rho_2$, we have
+\[\rho_2 = 
+\begin{tikzpicture}[tensornetwork]
+  \coordinate (ln) at (-0.75,0.75);
+  \coordinate (ls) at (-0.75,-0.75);
+  \coordinate (Lt) at (0,0.75);    % Top left corner above the node
+  \coordinate (Lb) at (0,-0.75);   % Bottom left corner below the node
+  \coordinate (L) at (0,1);
+  \coordinate (R) at (1,1);
+  \coordinate (Ls) at (0,1);
+  \coordinate (Rs) at (1,1);
+
+  \node [widetensor=2] (rho) at (0.5,0) {$\rho$};
+
+  % Right legs (uncontracted index \sigma_2 and \sigma'_2)
+  \draw (rho.north -| R) -- +(0, 0.5) node [left] {$\scriptstyle \sigma'_2$};
+  \draw (rho.south -| Rs) -- +(0, -0.5) node [left] {$\scriptstyle \sigma_2$};
+
+  % Partial trace on 1st qubit (connecting north-left pin to south-left pin)
+  \draw [rounded corners=5pt] (rho.north -| Lt) -- (Lt) -- (ln) -- (ls) -- (Lb) -- (rho.south -| Lb);
+\end{tikzpicture} = \begin{tikzpicture}[tensornetwork]
+  \coordinate (ln) at (-0.6,0.8);
+  \coordinate (ls) at (-0.6,-0.8);
+  \coordinate (Lt) at (0,0.8);    % Top left corner above the node
+  \coordinate (Lb) at (0,-0.8);   % Bottom left corner below the node
+
+  \node [wtensor] (O1) at (0,0) {$O_1$};
+  \node[dtensor] (sch) at (1,0) {\(s\)};
+  \node [wtensor] (O2) at (2,0) {$O_2$};
+
+  \draw (O1.east) -- (sch); 
+  \draw (sch) -- (O2.west);
+  \draw (O2.north) -- +(0, 0.5) node [left] {$\scriptstyle \sigma'_2$};
+  \draw (O2.south) -- +(0, -0.5) node [left] {$\scriptstyle \sigma_2$};
+
+  % Partial trace on 1st qubit
+  \draw [rounded corners=5pt] (O1.north) -- (Lt) -- (ln) -- (ls) -- (Lb) -- (O1.south);
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (O2) at (0,0) {\(O_2\)};
+    \node[dtensor] (sch) at (-1,0) {\(s\)};
+    \node[beadtensor, label={left}:\(\lambda_1\)] (lam) at (-1-0.75,0) {};
+        \draw (O2.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_2\)};
+        \draw (O2.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_2\)};
+        \draw (lam) -- (sch); 
+        \draw (sch) -- (O2.west);
+\end{tikzpicture}
+\]
+We also have the constraint for $\lambda$ vectors derived from the normalization constraint for the density matrix
+\[
+\Tr\rho = 
+\begin{tikzpicture}[tensornetwork]
+    \node[beadtensor, label={left}:\(\lambda_1\)] (lam1) at (0,0) {};
+    \node[dtensor] (sch) at (1,0) {\(s\)};
+    \node[beadtensor, label={right}:\(\lambda_2\)] (lam2) at (2,0) {};
+        \draw (lam1) -- (sch) -- (lam2);
+\end{tikzpicture}
+=
+1
+\]
+If such a state is genuinely entangled, then there does not exist a decomposition Eq.~\eqref{eq:rho-tensor-decompose} in which both operators $O_1$ and $O_2$ are valid density matrices.
 
 \subsection{Isolated String Decomposition}
 Suppose that the density matrix Eq.~\eqref{eq:string-expansion} can be decomposed as follows
