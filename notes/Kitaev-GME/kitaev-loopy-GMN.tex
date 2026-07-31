@@ -26,6 +26,8 @@
 \usepackage{dsfont}
 \usepackage{qcircuit} % quantum circuit
 
+\usepackage{mathrsfs} % for \mathscr
+
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 
@@ -93,6 +95,8 @@
 \newcommand{\m}{$-$}
 \newcommand{\e}{even}
 \newcommand{\od}{odd}
+
+\newcommand{\cnot}{\mrm{CNOT}}
 
 \newcommand{\arrequ}[1]{\begin{aligned}#1\end{aligned}}
 
@@ -592,7 +596,7 @@ Notice that the form~\eqref{eq:sep-def} in Def.~\ref{def:sep} is equivalent to t
 \begin{equation}\label{eq:sep-def-pure}
     \varrho^{\mrm{sep}}_{A|\overline{A}} = \sum_{n} p_n \ket{\psi_n^{(A)}}\bra{\psi^{(A)}_n} \otimes \ket{\psi^{(\overline{A})}_n}\bra{\psi^{(\overline{A})}_n}
 \end{equation}
-with the density matrix in each component being replaced with a pure state. Expanding the density matrices in different components of Eq.~\eqref{eq:sep-def} into mixtures of pure states
+with the density matrix in each component being replaced with a pure state. To see this, one can expand the density matrices in different components of Eq.~\eqref{eq:sep-def} into mixtures of pure states
 \[
 \rho_n^{(A)} \to \sum_{k} q^{(A)}_{n,k} \ket{\psi_{k,n}^{(A)}}\bra{\psi_{k,n}^{(A)}}
 \]
@@ -657,15 +661,15 @@ At first glance, \textbf{Ref.~\cite{Guhne-Toth_2009} and Ref.~\cite{Lyu-Chandork
 \begin{equation}\label{eq:equiv-bisep}
     \varrho = \sum_{k}p_k \ket{\psi^{\mrm{bsp}}_k}\bra{\psi^{\mrm{bsp}}_{k}}
 \end{equation}
-where each $\ket{\psi^{\mrm{bsp}}_k} = \ket{\varphi^{(A)}} \ket{\varphi^{(\overline{A})}}$ is biseparable with respect to some subsystem $A$, and $\lrg{p_k}$ is a probability distribution. There may be more than one state $\psi^{\mrm{bsp}}_k$ labeled by $k$ that is biseparable with respect to the partition $A|\overline{A}$. Therefore, we can sort them according to their way of dividing the system and collect the states that bipartite the system with respect to partition $A|\overline{A}$ into a set $D(A)$. In this way, the summation can be rewritten as 
+where each $\ket{\psi^{\mrm{bsp}}_k} = \ket{\varphi^{(A)}} \ket{\varphi^{(\overline{A})}}$ is biseparable with respect to some subsystem $A$, and $\lrg{p_k}$ is a probability distribution. There may be more than one state $\psi^{\mrm{bsp}}_k$ labeled by $k$ that is biseparable with respect to the partition $A|\overline{A}$. Therefore, we can sort them according to their way of dividing the system and collect the states that bipartition the system with respect to the partition $A|\overline{A}$ into a set $\mathscr{D}(A)$. In this way, the summation can be rewritten as 
 \[
 \sum_{k}p_k \ket{\psi^{\mrm{bsp}}_k}\bra{\psi^{\mrm{bsp}}_{k}}
 =
 \sum_{A\subset\Lambda}
-\underbrace{\lr{\sum_{k'\in D(A)} p_{k'}}}_{p_{A}}
+\underbrace{\lr{\sum_{k'\in \mathscr{D}(A)} p_{k'}}}_{p_{A}}
 \underbrace{
 \sum_{k\in D(A)} 
-\frac{p_{k}}{\sum_{k'\in D(A)} p_{k'}}
+\frac{p_{k}}{\sum_{k'\in \mathscr{D}(A)} p_{k'}}
 \ket{\varphi^{(A)}_k}
 \bra{\varphi^{(A)}_k}
 \otimes
@@ -1989,7 +1993,7 @@ gives an analytical expression for thermal entropy\footnote{For numerical effici
 \[
 \lim_{\beta\to\infty} S = \ln 4
 \]
-}, which is plotted in Fig.~\ref{fig:entropy-sep}. The result manifests a two-stage trend, which seems to be a universal feature of toric-code-like models (See Fig.1 of Ref.~\cite{Castelnovo-Chamon_2007}). Suppose the system size is large enough to take the thermodynamic limit. Taking property $\abs{\kappa},\abs{\kappa_J}<1$, we have
+}, which is plotted in Fig.~\ref{fig:entropy-sep}. The result manifests a two-stage trend, which seems to be a universal feature of toric-code-like models (See Fig.1 of Ref.~\cite{Castelnovo-Chamon_2007}). Suppose the system size is large enough to take the thermodynamic limit. Due to property $\abs{\kappa},\abs{\kappa_J}<1$, we have
 \[
 \left\{
 \begin{aligned}
@@ -2340,7 +2344,183 @@ where $S_{\mrm{thermal}}$ is the thermal entropy of the entire system. If the de
 
 \section{Green's Function}
 \cite{Takegami-Morinari_2025}
+\cite{Noblet-Messio-Rossi_2026}
 
+\section{Clifford Augmented MPS}
+\subsection{Clifford Group}
+\begin{definition}
+    A single-qubit Pauli group $\mathscr{P}_1$ is a group of degree $16$,
+    \[
+    \mathscr{P}_1 = \lrg{\pm\mathds{1}, \pm i\mathds{1},
+                        \pm X, \pm i X,
+                        \pm Y, \pm i Y,
+                        \pm Z, \pm i Z,}
+    \]
+    And a Pauli group $\mathscr{P}_N \equiv \mathscr{P}_1^{\otimes N}$ of an $N$-qubit system is obtained by taking the tensor product of $N$ elements of $\mathscr{P}_1$. 
+\end{definition}
+Note that a Pauli group is a \textit{group} instead of a ring. In the group, only the \textit{product} is defined.
+\begin{definition}
+    A \textit{Clifford group} $\mathscr{C}_N$ is the group of $N$-qubit unitaries that form an automorphism of the Pauli group $\mathscr{P}_N$.
+\end{definition}
+\begin{theorem}
+    The following three generators generate a Clifford group.
+    \[
+    \begin{aligned}
+        H &= \frac{1}{\sqrt{2}}\lr{X + Z} \\
+        S &= \frac{1}{\sqrt{2}} \lr{e^{i\pi/2}\mathds{1} + e^{-i\pi/2} Z} \\
+        \mrm{CNOT} &= \lr{\frac{\mathds{1} + Z}{2}} \otimes \mathds{1} + \lr{\frac{\mathds{1} - Z}{2}} \otimes X
+    \end{aligned}
+    \]
+\end{theorem}
+These three operators satisfy
+\[
+HXH = Z \;,\qquad HYH = -Y \;,\qquad HZH
+\]
+\[
+S X S^{\dagger} = Y \;, \qquad S Y S^{\dagger} = -X\;, \qquad SZS^\dagger = Z
+\]
+\[
+\begin{aligned}
+    & \cnot (Z\otimes X)\cnot = Z \otimes X \\
+    & \cnot (Z\otimes Y)\cnot = \mathds{1} \otimes Y \\
+    & \cnot (Z \otimes Z) \cnot = Z \otimes Z \\
+    & \cnot (X \otimes X) \cnot = X \otimes \mathds{1} \\
+    & \cnot (X \otimes Y) \cnot = Y \otimes Z
+\end{aligned}
+\]
+
+The \textbf{Kitaev ground state is a stabilizer state} due to the Wilson symmetry, and the \textbf{stabilizer group is constituted by the plaquette operators} $\anglelr{\lrg{W_p}}$. It is also worth mentioning that the stabilizer projector can also be understood as a \textit{condensation operator} proposed in Ref.~\cite{Choi-Sanghavi-Shao-Zheng_2025}. The ground state density matrix reads~\cite{wang2026exactorganizationdensitymatrices}
+\[
+\ket{\mrm{Gnd}}\bra{\mrm{Gnd}} 
+= 
+\frac{1}{2^{N-N_p}} 
+\lr{\frac{\mathds{1} + \tilde{W}_v}{2}} 
+\lr{\frac{\mathds{1} + \tilde{W}_h}{2}}
+\prod_{p} \lr{\frac{\mathds{1} + W_p}{2}}
+\sum_{[\mathfrak{D}]} \mathfrak{C}_{\mathfrak{D}} \Sigma_{\mathfrak{D}}
+\]
+With this, the overlap of the ground state with the all-up  ferromagnetic state is
+\begin{align*}
+\abs{\braket{0}{\mrm{Gnd}}}^2
+&=
+\frac{1}{2^{N-N_p}} 
+\bra{0}
+\lr{\frac{\mathds{1} + \tilde{W}_v}{2}} 
+\lr{\frac{\mathds{1} + \tilde{W}_h}{2}}
+\prod_{p} \lr{\frac{\mathds{1} + W_p}{2}}
+\sum_{[\mathfrak{D}]} \mathfrak{C}_{\mathfrak{D}} \Sigma_{\mathfrak{D}}
+\ket{0} \\
+&=
+\frac{1}{2^{N+1}} 
+\sum_{[\mathfrak{D}]} 
+\sum_{\mathcal{C}}
+\lr{
+\braket{\mathcal{C}}{\mathfrak{D}}
++
+\braket{\mathcal{C}\ominus \mathcal{L}_v}{\mathfrak{D}}
++
+\braket{\mathcal{C} \ominus \mathcal{L}_h}{\mathfrak{D}}
++
+\braket{\mathcal{C}\ominus \mathcal{L}_v\ominus \mathcal{L}_h}{\mathfrak{D}}
+}
+\\
+&=
+\frac{1}{2^{N+1}} 
+\sum_{[\mathfrak{D}] \subset [\mathfrak{D}_Z]} 
+\sum_{\mathcal{C}}
+\lrm{
+\varphi(\mathcal{C}, \mathfrak{D})
++
+\varphi(\mathcal{C}\ominus \mathcal{L}_v, \mathfrak{D})
++
+\varphi(\mathcal{C} \ominus \mathcal{L}_h, \mathfrak{D})
++
+\varphi(\mathcal{C}\ominus \mathcal{L}_v\ominus \mathcal{L}_h, \mathfrak{D})
+}
+\\
+&
+\alert{\text{only vacuum and $Z$ configurations survive}}
+\end{align*}
+$\mathcal{C}$ represents contractible loops, including the vacuum $\mathcal{C} = \varnothing$.
+
+The ground state, which is a stabilizer state, is
+\begin{equation}\label{eq:gnd-as-stab}
+    \ket{\mrm{Gnd}}
+    =
+    \lr{\frac{\mathds{1} + \tilde{W}_v}{2}} 
+    \lr{\frac{\mathds{1} + \tilde{W}_h}{2}}
+    \prod_{p} \lr{\frac{\mathds{1} + W_p}{2}}
+    \lrm{
+        \frac{\abs{\braket{0}{\mrm{Gnd}}}^{-1}}{2^{N-N_p}} 
+        \sum_{[\mathfrak{D}]} \mathfrak{C}_{\mathfrak{D}}
+        \ket{\mathfrak{D}}
+    }
+\end{equation}
+A $\alpha$-\textit{stabilizer R\'enyi entropy} is defined as~\cite{Leone-Oliviero-Hamma_2022},
+\begin{equation}\label{eq:stab-renyi-def}
+    M_{\alpha}\lr{\ket{\psi}} := 
+    \frac{1}{1 - \alpha} 
+    \ln\lr{
+        \sum_{\mathsf{S}\in\tilde{\mathcal{P}}_N}
+        \frac{1}{2^N}
+        \Tr\lr{\rho\mathsf{S}}^{2\alpha}
+    }
+\end{equation}
+where $\rho = \ket{\psi}\bra{\psi}$ is the pure state density matrix of $\ket{\psi}$. We need to bear in mind that the definition above given in Ref.~\cite{Leone-Oliviero-Hamma_2022} applies strictly to pure states. For mixed states, such a definition will not be a valid monotone. 
+
+For the Kitaev model, the stabilizer R\'enyi entropy can be calculated straightforwardly as follows
+\[
+    M_{\alpha}\lr{\ket{\psi}} 
+    = 
+    \frac{1}{1 - \alpha} 
+    \ln\lr{
+        \frac{1}{2^N} \sum_{\mathsf{S}\in\tilde{\mathcal{P}}_N}
+        \anglelr{\mathsf{S}}^{2\alpha}
+    } 
+    =
+    \frac{1}{1 - \alpha} 
+    \ln\lr{
+        \frac{1}{2^{N+1}}
+        \sum_{\mathfrak{D}}
+        \eta_\mathfrak{D}^\alpha
+        \mathfrak{C}_\mathfrak{D}^{2\alpha}
+    } 
+\]
+where we have applied the property that $\anglelr{\mathsf{S}}^2 = \eta_\mathfrak{D}\mathfrak{C}_\mathfrak{D}^2$ if $\mathsf{S} \propto \Sigma_\mathfrak{D}$. Here we demonstrate the proof. Suppose $\Sigma_\mathfrak{D} = c\mathsf{S}$ with $c$ a specific constant. By definition, the phase $\eta_{\mathfrak{D}}$ is given by $\eta_\mathfrak{D} = \anglelr{\Sigma_\mathfrak{D}^2}$. Substitution of the assumption into the definition of $\eta_\mathfrak{D}$ gives
+\[
+\eta_\mathfrak{D} = \anglelr{c^2\mathsf{S}^2} = c^2
+\]
+In the derivation, we need to be careful that $\Sigma_{\mathfrak{D}_{zz}} \propto \Sigma_{\mathfrak{D}_Z}$. Therefore, we have to divide the summation by two to avoid overcounting. With this result, we ultimately have the following.
+\[
+\anglelr{\mathsf{S}}^2 = \frac{1}{c^2}\anglelr{\Sigma_\mathfrak{D}}^2 = \eta_\mathfrak{D}\mathfrak{C}_\mathfrak{D}^2
+\]
+For a pure Kitaev model, the phase $\eta_\mathfrak{D} = 1$ is trivial if $[\mathfrak{D}] \in \bo{G}$. Therefore, the ultimate form of the stabilizer R\'enyi entropy of the Kitaev ground state reduces to the following
+\begin{equation}
+    M_\alpha\lr{\ket{\mrm{Gnd}}} 
+    =
+    \frac{1}{1 - \alpha}
+    \ln\lr{
+        \frac{1}{2^{N - N_p}}
+        \sum_{[\mathfrak{D}] \in \bo{G}}\mathfrak{C}_\mathfrak{D}^{2\alpha}
+    }
+\end{equation}
+As one can expect, the $\alpha = 1$ stabilizer R\'enyi entropy is an indeterminate form due to the normalization condition Eq.~\eqref{eq:weak-condition}. Therefore, computing the $\alpha=1$ entropy requires taking the limit.
+\[
+    M_1(\ket{\mrm{Gnd}}) 
+    = 
+    \lim_{\alpha\to 1} 
+    \frac{1}{1 - \alpha}
+    \ln\lr{
+        \frac{1}{2^{N - N_p}}
+        \sum_{[\mathfrak{D}]\in\bo{G}}\mathfrak{C}_\mathfrak{D}^{2\alpha}
+    }
+    =
+    -\frac{1}{2^{N-N_p}}
+    \sum_{[\mathfrak{D}]\in\bo{G}} \mathfrak{C}_\mathfrak{D}^2
+    \ln \mathfrak{C}_\mathfrak{D}^2
+\]
+\textbf{In the toric code limit}, all non-zero coefficients $\mathfrak{C}_\mathfrak{D} = 1$ reduce to unity, \textbf{rendering $M_\alpha = 0$}~\footnote{Note that $\sum_{[\mathfrak{D}]\in\bo{G}} = \sum_{\mrm{EP}(\mathfrak{D})\in\bo{G}} = 2^{N/2}$,
+where $N/2$ means the number of $A$-sublattice sites. On a torus, the number of bexagons is half of the number of lattice sites. Therefore, $2^{N-N_p} = \sum_{[\mathfrak{D}]}$}. This implies that the quantum state is a perfect stabilizer state.
 
 \appendix
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -2487,7 +2667,7 @@ H =
 \]
 
 \section{Path Integrals for Majorana Fermions}
-This note is based on the appendix of Ref.~\cite{Petrova-Mellado-Tchernychyov_2014} and Ref.~\cite{Shankar_2017}.
+This note is based on the appendix of Ref.~\cite{Petrova-Mellado-Tchernychyov_2014} and Ref.~\cite{Shankar_2017}. Recently, a study on the diagrammatic technique based on the Majorana formalism has been proposed~\cite{Noblet-Messio-Rossi_2026}, which may pave the way to systematically study spin-1/2 systems using Feynman diagrams.
 
 Consider a Hamiltonian represented in terms of Majorana fermions,
 \[
@@ -2705,6 +2885,23 @@ notice that $\eta_{\mathfrak{D}}=1$ if $[\mathfrak{D}]\in \bo{G}$
     \Sigma_{\mathfrak{D}}
     \]
 \end{proof}
+
+Define $\ket{\Sigma_\mathfrak{D}} \equiv \ket{\mathfrak{D}}$, where $\ket{0}$ is the all-up ferromagnetic state. 
+\begin{align}\label{eq:string-overlap}
+    \braket{\mathfrak{D}'}{\mathfrak{D}}
+    &=
+    \bra{0}\Sigma_{\mathfrak{D}'}\Sigma_{\mathfrak{D}}\ket{0}
+    =
+    \varphi(\mathfrak{D}',\mathfrak{D}) 
+    \bra{0}\Sigma_{\mathfrak{D}'\ominus\mathfrak{D}}\ket{0} \nonumber \\
+    &=
+    \left\{
+    \begin{array}{lll}
+        \varphi(\mathfrak{D}',\mathfrak{D}) & ; & \text{if $\mathfrak{D}'\ominus\mathfrak{D} \subset \mathfrak{D}_{Z}$}\\
+        0 & ; & \text{otherwise.}
+    \end{array}
+    \right.
+\end{align}
 
 %\section{blank}
 
