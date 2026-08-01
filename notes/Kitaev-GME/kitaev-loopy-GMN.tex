@@ -662,43 +662,75 @@ In the above definition of $A_\mathfrak{D}$, lattice sites $i$ and $j$ may belon
     \]
     Substitution of this result into the previous equation completes the proof.
 \end{proof}
-\[
-\mathds{1} + iA_{\mathfrak{D}_Z} = 2\Gamma_\Lambda = 2 U\mathcal{G}_\Lambda U^\dagger
-\]
-\[
-A_{\mathfrak{D}_Z}^2 = -U\lr{\mathds{1} - 4\mathcal{G}_\Lambda + 4\mathcal{G}_\Lambda^2} U^\dagger
-\]
 
+In the following, we prove the normalization condition Eq.~\eqref{eq:weak-condition} using the correlation matrix technique discussed earlier. To this end, we first observe that the Majorana correlation matrix $\Gamma_R$ consisting of Majorana fermions living in $R$, defined as
+\[
+[\Gamma_R]_{ij} = \frac{1}{2}\anglelr{c_ic_j}\;,\qquad i,j\in R,
+\]
+can be expressed in terms of $A_{\mathfrak{D}_Z}$ as follows,
+\[
+\Gamma_R = \frac{1}{2}\mathds{1} + \frac{i}{2}A_{R} .
+\]
+If the region $R$ is chosen as the entire system $\Lambda$, then we have the equation below,
+\[
+\mathds{1} + iA_{\mathfrak{D}_Z}  = 2\Gamma_\Lambda = 2 U\mathcal{G}_\Lambda U^\dagger.
+\]
+In the above equation, $U$ is the unitary Bogoliubov transformation, and the matrix $\mathcal{G}$ defined as $\mathcal{G}_{i\sigma\aleph,j\sigma'\aleph'} 
+\equiv
+\anglelr{
+b_{i\sigma\aleph} b_{j\sigma'\overline{\aleph'}}
+}$ is the general Green's function matrix in the particle-hole formalism. Fermions $b$ are the elementary excitations that diagonalize the Hamiltonian. With the above equation, the square of the matrix $A_{\mathfrak{D}_Z}$ can be represented in terms of the Green's function matrix
+\begin{equation}\label{eq:A^2-derive-1}
+    A_{\mathfrak{D}_Z}^2 = -U\lr{\mathds{1} - 4\mathcal{G}_\Lambda + 4\mathcal{G}_\Lambda^2} U^\dagger.
+\end{equation}
+Here, we choose the state as the ground state of the free-fermion system. In this case, the Green's function matrix is a projector, i.e., $\mathcal{G}_\Lambda^2 = \mathcal{G}_\Lambda$. The following derivation demonstrates the proof.
 \begin{align*}
-    [\mathcal{G}^2]_{i\sigma\aleph,j\sigma'\aleph'} 
+    [\mathcal{G}_\Lambda^2]_{i\sigma\aleph,j\sigma'\aleph'} 
     &= 
-    \sum_{ks\beth}
-    \anglelr{  b_{i\sigma\aleph}b_{ks\overline{\beth}} }
-    \anglelr{  b_{ks\beth}b_{j\sigma'\overline{\aleph'}} } \\
+    \sum_{ks\gimel}
+    \anglelr{  b_{i\sigma\aleph}b_{ks\overline{\gimel}} }
+    \anglelr{  b_{ks\gimel}b_{j\sigma'\overline{\aleph'}} } \\
     &=
     \delta_{ij}\delta_{\sigma\sigma'}\delta_{\aleph\aleph'}
-    \sum_{l \in F}\lrm{n_l^2 +  (1-n_l)^2} \\
-    &= \delta_{ij}\delta_{\sigma\sigma'}\delta_{\aleph\aleph'}
+    \sum_{l \in F}\lrm{n_l^2 +  (1-n_l)^2} 
+    = \delta_{ij}\delta_{\sigma\sigma'}\delta_{\aleph\aleph'}
     \sum_{l\in F} \\
-    &= \mathcal{G}_{i\sigma\aleph,j\sigma'\aleph'} 
+    &= [\mathcal{G}_\Lambda]_{i\sigma\aleph,j\sigma'\aleph'} ,
 \end{align*}
-
+where $F$ denotes the Fermion volume of the ground state. Due to this result, Eq.~\eqref{eq:A^2-derive-1} reduces to
 \[
-\mathcal{G}_\Lambda^2 = \mathcal{G}_\Lambda
+A_{\mathfrak{D}_Z}^2 = -\mathds{1}.
 \]
+The above equation implies that the skew-symmetric matrix $A_{\mathfrak{D}_Z}$ can be represented in the following standard form,
 \[
-A_{\mathfrak{D}_Z}^2 = -\mathds{1}
+A_{\mathfrak{D}_Z} = O
+\lrm{
+\bigoplus_{n=1}^{N/2}
+\begin{pmatrix}
+    0 & -i \\
+    i & 0
+\end{pmatrix}
+}
+O^T,
 \]
+which means the eigenvalues of $A_{\mathfrak{D}_Z}$ are $\lrg{+i, -i}^{\otimes N/2}$. Altogether, we have two different approaches to calculate $\det(\mathds{1} + A_{\mathfrak{D}_Z})$. The first approach is based on Theorem~\ref{thm:det-pfaffian-square}, and the other is exploiting the eigenvalues of $A_{\mathfrak{D}_Z}$ implied by its standard form. 
 \[
-\det(1 + A_{\mathfrak{D}_Z}) = \sum_{\mrm{EP}(\mathfrak{D})} \lrm{\mrm{Pf}(A_\mathfrak{D})}^2 = \sum_{[\mathfrak{D}]} \mathfrak{C}_\mathfrak{D}^2
+\left\{
+\begin{aligned}
+    &\det(\mathds{1} + A_{\mathfrak{D}_Z}) = \sum_{\mrm{EP}(\mathfrak{D})} \lrm{\mrm{Pf}(A_\mathfrak{D})}^2 = \sum_{[\mathfrak{D}]} \mathfrak{C}_\mathfrak{D}^2 \\
+    &\det(\mathds{1} + A_{\mathfrak{D}_Z}) 
+    =
+    \prod_{k=1}^{N/2} (1 + i) (1 - i)
+    =
+    2^{N/2} = 2^{N-N_p}
+\end{aligned}
+\right.
 \]
-\[
-\det(\mathds{1} + A_{\mathfrak{D}_Z}) 
-=
-\prod_{k=1}^{N/2} (1 + i) (1 - i)
-=
-2^{N/2} = 2^{N-N_p}
-\]
+Since the two approaches must lead to the same result, we conclude that the following equation holds for the correlation functions in a pure Kitaev model
+\begin{equation}\label{eq:weak-condition-brutal}
+    \sum_{[\mathfrak{D}]}\mathfrak{C}^2_\mathfrak{D} = 2^{N-N_p}
+\end{equation}
+which proves Eq.~\eqref{eq:weak-condition} and further implies that the density matrix proposed in \cite{wang2026exactorganizationdensitymatrices} is indeed a pure state.
 
 \section{Genuine Multipartite Negativity as an Entanglement Monotone}
 
@@ -2613,11 +2645,11 @@ For the Kitaev model, the stabilizer R\'enyi entropy can be calculated straightf
         \mathfrak{C}_\mathfrak{D}^{2\alpha}
     } 
 \]
-where we have applied the property that $\anglelr{\mathsf{S}}^2 = \eta_\mathfrak{D}\mathfrak{C}_\mathfrak{D}^2$ if $\mathsf{S} \propto \Sigma_\mathfrak{D}$. In the derivation, we need to be careful that $\Sigma_{\mathfrak{D}_{zz}} \propto \Sigma_{\mathfrak{D}_Z}$. Here we demonstrate the proof. Suppose $\Sigma_\mathfrak{D} = c\mathsf{S}$ with $c$ a specific constant. By definition, the phase $\eta_{\mathfrak{D}}$ is given by $\eta_\mathfrak{D} = \anglelr{\Sigma_\mathfrak{D}^2}$. Substitution of the assumption into the definition of $\eta_\mathfrak{D}$ gives
+In the derivation, we need to be careful that $\Sigma_{\mathfrak{D}_{zz}} \propto \Sigma_{\mathfrak{D}_Z}$. Owing to this, we have to divide the summation by two to avoid overcounting. Here we demonstrate the proof of the property that $\anglelr{\mathsf{S}}^2 = \eta_\mathfrak{D}\mathfrak{C}_\mathfrak{D}^2$ if $\mathsf{S} \propto \Sigma_\mathfrak{D}$, which has been used in the above derivation.  Suppose $\Sigma_\mathfrak{D} = c\mathsf{S}$ with $c$ a specific constant. By definition, the phase $\eta_{\mathfrak{D}}$ is given by $\eta_\mathfrak{D} = \anglelr{\Sigma_\mathfrak{D}^2}$. Substituting the assumption into the definition of $\eta_\mathfrak{D}$ gives
 \[
 \eta_\mathfrak{D} = \anglelr{c^2\mathsf{S}^2} = c^2
 \]
-Therefore, we have to divide the summation by two to avoid overcounting. With this result, we ultimately have the following.
+With this result, we ultimately have the following.
 \[
 \anglelr{\mathsf{S}}^2 = \frac{1}{c^2}\anglelr{\Sigma_\mathfrak{D}}^2 = \eta_\mathfrak{D}\mathfrak{C}_\mathfrak{D}^2
 \]
@@ -2631,7 +2663,7 @@ For a pure Kitaev model, the phase $\eta_\mathfrak{D} = 1$ is trivial if $[\math
         \sum_{[\mathfrak{D}] \in \bo{G}}\mathfrak{C}_\mathfrak{D}^{2\alpha}
     }
 \end{equation}
-As one can expect, the $\alpha = 1$ stabilizer R\'enyi entropy is an indeterminate form due to the normalization condition Eq.~\eqref{eq:weak-condition}. Therefore, computing the $\alpha=1$ entropy requires taking the limit.
+As one would expect, the $\alpha = 1$ stabilizer R\'enyi entropy is an indeterminate form due to the normalization condition Eq.~\eqref{eq:weak-condition}. Therefore, computing the $\alpha=1$ entropy requires taking the limit.
 \[
     M_1(\ket{\mrm{Gnd}}) 
     = 
