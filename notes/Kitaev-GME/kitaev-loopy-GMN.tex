@@ -572,6 +572,133 @@ In the derivation, we have used the identity $i^{n} = (-i)^n = (-1)^{n(n-1)/2}$ 
         \vdots & \vdots & \vdots & \ddots
     \end{vmatrix}
 \end{align}
+The result can also be expressed in terms of the Pfaffian\footnote{For a $4\times 4$ skew-symmetric matrix $A$, the Pffafian reads,
+\[
+\mrm{Pf}(A) = A_{12}A_{34} - A_{13}A_{24} + A_{14}A_{23}.
+\]
+}.
+\begin{equation}\label{eq:pfaffian-def}
+    \mathfrak{C}_\mathfrak{D}
+    =
+    \Anglelr{
+    \prod_{\mathcal{C} \in \mrm{St}(\mathfrak{D})} 
+        \lr{-i c_{a_{\mathcal{C}}}c_{b_{\mathcal{C}}} }
+    }_M  
+    =
+    \mrm{Pf}(A_\mathfrak{D})
+\end{equation}
+where the skew-symmetric matrix $A_\mathfrak{D}$ is defined as follows
+\[
+\lrm{A_\mathfrak{D}}_{ij}
+=
+\left\{
+\begin{array}{lll}
+    0 & ; & i=j \\
+    \anglelr{-ic_ic_j}_M & ; & \text{$i\neq j$, \quad $i,j\in \mrm{EP}(\mathfrak{D})$}
+\end{array}
+\right.
+\]
+In the above definition of $A_\mathfrak{D}$, lattice sites $i$ and $j$ may belong to different sublattices.
+\begin{theorem}\label{thm:det-pfaffian-square}
+    For any $N\times N$ skew-symmetric matrix $A$, the equation below holds
+    \[
+    \det\lr{\mathds{1} + A} = 
+    \sum_{S \subset [N]} \det(A_S)
+    =
+    \sum_{S \subset [N]} \lrm{\mrm{Pf}(A_S)}^2 .
+    \]
+    In the above equation, $[N] \equiv \lrg{1,2,\cdots,N}$ denotes the set of integers from $1$ to $N$, and $A_{S}$ represents a skew-symmetric matrix whose rows and columns are those of $A$ at indices from $S$. 
+\end{theorem}
+\begin{proof}
+    The matrix $A$ can be expressed as an assembly of column vectors $A = \lr{\bo{a}_1, \bo{a}_2,\cdots, \bo{a}_{N}}$.
+    Similarly, the identity matrix can also be written in terms of unit vectors $\mathds{1} = \lr{\bo{e}_1, \bo{e}_2,\cdots, \bo{e}_N}$. With these expressions, the determinant can be expressed in terms of column vectors. Due to this fact and the linearity of the determinant, the function $\det(\mathds{1} + A)$ can be expanded.
+    \begin{align*}
+        \det(\mathds{1} + A)
+        &=
+        \det\lr{
+        \bo{e}_1 + \bo{a}_1, 
+        \bo{e}_2 + \bo{a}_2, 
+        \cdots
+        \bo{e}_N + \bo{a}_N
+        } \\
+        &= 
+        \det\lr{
+        \bo{e}_1 , 
+        \bo{e}_2 + \bo{a}_2, 
+        \cdots
+        \bo{e}_N + \bo{a}_N
+        }
+        +
+        \det\lr{
+        \bo{a}_1,
+        \bo{e}_2 + \bo{a}_2, 
+        \cdots
+        \bo{e}_N + \bo{a}_N
+        } \\
+        &= 
+        \sum_{S \in [N]}
+        \det\lr{
+        \cdots,
+        \bo{a}_{S(1)},
+        \cdots,
+        \bo{a}_{S(2)},
+        \cdots,
+        \bo{a}_{S(\mrm{f.})},
+        \cdots
+        } 
+    \end{align*}
+    The dots in the last line of the above equations are filled with unit vectors, and $S(i)$ represents the $i$-th element of $S$. Each determinant in the last equation is equal to the determinant of $A_S$ since the matrix is left with only the matrix elements of $A_S$ that can contribute to the determinant. The unit vectors serve as indicators of the positions at which the rows and columns are to be eliminated.
+    \[
+    \det\lr{
+    \cdots,
+    \bo{a}_{S(1)},
+    \cdots,
+    \bo{a}_{S(2)},
+    \cdots,
+    \bo{a}_{S(\mrm{f.})},
+    \cdots
+    } 
+    = \det(A_S).
+    \]
+    Substitution of this result into the previous equation completes the proof.
+\end{proof}
+\[
+\mathds{1} + iA_{\mathfrak{D}_Z} = 2\Gamma_\Lambda = 2 U\mathcal{G}_\Lambda U^\dagger
+\]
+\[
+A_{\mathfrak{D}_Z}^2 = -U\lr{\mathds{1} - 4\mathcal{G}_\Lambda + 4\mathcal{G}_\Lambda^2} U^\dagger
+\]
+
+\begin{align*}
+    [\mathcal{G}^2]_{i\sigma\aleph,j\sigma'\aleph'} 
+    &= 
+    \sum_{ks\beth}
+    \anglelr{  b_{i\sigma\aleph}b_{ks\overline{\beth}} }
+    \anglelr{  b_{ks\beth}b_{j\sigma'\overline{\aleph'}} } \\
+    &=
+    \delta_{ij}\delta_{\sigma\sigma'}\delta_{\aleph\aleph'}
+    \sum_{l \in F}\lrm{n_l^2 +  (1-n_l)^2} \\
+    &= \delta_{ij}\delta_{\sigma\sigma'}\delta_{\aleph\aleph'}
+    \sum_{l\in F} \\
+    &= \mathcal{G}_{i\sigma\aleph,j\sigma'\aleph'} 
+\end{align*}
+
+\[
+\mathcal{G}_\Lambda^2 = \mathcal{G}_\Lambda
+\]
+\[
+A_{\mathfrak{D}_Z}^2 = -\mathds{1}
+\]
+\[
+\det(1 + A_{\mathfrak{D}_Z}) = \sum_{\mrm{EP}(\mathfrak{D})} \lrm{\mrm{Pf}(A_\mathfrak{D})}^2 = \sum_{[\mathfrak{D}]} \mathfrak{C}_\mathfrak{D}^2
+\]
+\[
+\det(\mathds{1} + A_{\mathfrak{D}_Z}) 
+=
+\prod_{k=1}^{N/2} (1 + i) (1 - i)
+=
+2^{N/2} = 2^{N-N_p}
+\]
 
 \section{Genuine Multipartite Negativity as an Entanglement Monotone}
 
