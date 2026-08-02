@@ -6,7 +6,8 @@ from numpy import linalg as LA
 from itertools import permutations, combinations
 import scipy.sparse as sp
 from scipy.special import comb, factorial
-from scipy import integrate
+# from scipy import integrate
+import math
 import os
 import json
 
@@ -33,6 +34,12 @@ class SpinSystem:
         self._Jy = Jy
         self._Jz = Jz
 
+        self._CoeTable_loaded = False   # if the CoeTable has been loaded, then keep it to avoid repleatedly loeading it again and again.
+        self._CoeTable = None
+
+        self._EndpointSets_loaded = False
+        self._EndpointSets = None
+
         self.I = sp.identity(2, format="csr")
         self.X = np.array([[0,1],[1,0]], dtype = np.complex64)
         self.Y = np.array([[0,-1j],[1j,0]], dtype = np.complex64)
@@ -48,7 +55,9 @@ class SpinSystem:
     @Jx.setter
     def Jx(self, Jx: float):
         self._Jx = Jx
-        self.calculte_CorrTable()
+        if not os.path.isdir(self.path):
+            self.calculate_CorrTable()
+        self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
         return
     
     @property
@@ -57,7 +66,9 @@ class SpinSystem:
     @Jy.setter
     def Jy(self, Jy: float):
         self._Jy = Jy
-        self.calculte_CorrTable()
+        if not os.path.isdir(self.path):
+            self.calculate_CorrTable()
+        self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
         return
     
     @property
@@ -66,13 +77,33 @@ class SpinSystem:
     @Jz.setter
     def Jz(self, Jz: float):
         self._Jz = Jz
-        self.calculte_CorrTable()
+        if not os.path.isdir(self.path):
+            self.calculate_CorrTable()
+        self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
         return
     
     @property
     def path(self):
-        file_path = "w_%d_h_%d/Jx_%.3f_Jy_%.3f_Jz_%.3f" % (self.width, self.height, self.Jx, self.Jy, self.Jz)
+        file_path = "data/w_%d_h_%d/Jx_%.3f_Jy_%.3f_Jz_%.3f" % (self.width, self.height, self.Jx, self.Jy, self.Jz)
         return file_path
+
+    @property
+    def CoeTable_loaded(self):  # load CoeTable once it is called
+        initial = self._CoeTable_loaded # store the initial situation so that it won't be overwritten
+        if not self._CoeTable_loaded:   # load CoeTable if it has not been loaded
+            with open(self.path + '/CoeTable.json', 'r') as file:
+                self._CoeTable = json.load(file)
+        self._CoeTable_loaded = True
+        return initial
+
+    @property
+    def EndpointSets_loaded(self):
+        initial = self._EndpointSets_loaded
+        if not self._EndpointSets_loaded:
+            with open('EndpointSets/w_%d_h_%d.json' % (self.width, self.height), 'r') as file:
+                self._EndpointSets = json.load(file)
+        self._EndpointSets_loaded = True
+        return initial
     
     ################### correlation functions ###################
     """
@@ -117,15 +148,20 @@ class SpinSystem:
         for nx in range(int(self.width/2)):
             for ny in range(self.height):
                 k1 = nx / (self.width/2)
-                k2 = ny / (self.width/2)
+                k2 = ny / self.height
                 R, I, s = self.Rk(k1=k1, k2=k2), self.Ik(k1=k1, k2=k2), self.sk(k1=k1, k2=k2)
                 phase = 2*np.pi*(k1*dx + k2*dy)
-                corr_fun += (2/self.N) * (R*np.cos(phase) + I*np.sin(phase)) / s
-        return corr_fun
+                if s == 0:  # avoid divided by zero
+                    pass
+                else:
+                    corr_fun += (R*np.cos(phase) + I*np.sin(phase)) / s
+        return (2/self.N) * corr_fun
     
-    def calculte_CorrTable(self):
+    def calculate_CorrTable(self):
+        print('\033[34mCreating CorrTable\033[0m')
         CorrTable = {}
         for n in range(self.N):
+            print('\033[34m%d-th corr function\033[0m' % n)
             if n%2 == 0:    # BB pairing is always zero
                 continue
 
@@ -153,13 +189,13 @@ class SpinSystem:
 
             dl, ds = (la - lb)%self.height, (sa - sb)%self.width
             dn = self.dictionary_l_to_n(layer=dl, site=ds)
-            
+            #print('dn = %d' % dn)
             return CorrTable["%d" % dn] 
         else:
-            self.calculte_CorrTable()
+            self.calculate_CorrTable()
             return self.corr_init(na=na, nb=nb)
     
-    def Coefficient(self, setA:list, setB:list)->float:
+    def Coefficient_engine(self, setA:list, setB:list)->float:
         '''
         Calculate the coefficient in front of each basis (configuration) by Wick's theorem.
         <(-ic_{a1} c_{b1}) (-ic_{a2} c_{b2})... > = sum over all possible parings of 
@@ -168,16 +204,12 @@ class SpinSystem:
         The coefficient in front of each basis (configuration). 
         siteA and siteB are np.arrays, whose elements are end points of the configuration.
 
-        Be careful that the output only contains the <cc> part, the imaginary coefficient arisis from
-        icc and permutations of fermionic operators are not included.
-
-        But we should be careful that <(-ic1c2)(-ic3c4)> changes sign when we permute the fermionic operators to <(-ic1c4)(-ic3c2)>.
+        We should be careful that <(-ic1c2)(-ic3c4)> changes sign when we permute the fermionic operators to <(-ic1c4)(-ic3c2)>.
 
         Note that the correlators are purely imaginary, so the calculation can be done under dtype=float 
         '''
         if np.size(setA) != np.size(setB):
-            return 0
-            #print('\033[31mError: end-point set sizes unmatched\033[0m')
+            raise ValueError("end-point set sizes unmatched")
         else:
             if np.size(setA) == 0:   # No end point means vacuum: identity
                 return 1
@@ -186,14 +218,49 @@ class SpinSystem:
                 setA.sort()
                 setB.sort()
 
-                coe = 0
                 # determininant method
                 corr_matrix = np.zeros([len(setA), len(setB)])
                 for i in range(len(setA)):
                     for j in range(len(setB)):
                         corr_matrix[i,j] = self.corr(na=setA[i], nb=setB[j])   
-                coe = np.linalg.det(corr_matrix)
-                return coe
+                return np.linalg.det(corr_matrix)
+
+    def calculate_CoefficientTable(self):
+        CoeTableDict = {}
+        for D in range(int(math.comb(self.N, int(self.N/2)))):   # there are \binom(N, N/2) good configurations in total
+            [setA, setB] = self.Endpoints(D)
+            CoeTableDict[D] = self.Coefficient_engine(setA=setA, setB=setB)
+            # print('\033[34mProgress Report: Configuration %d\033[0m' % D)
+        os.makedirs(self.path, exist_ok=True)
+        with open(self.path + '/CoeTable.json', 'w') as file:
+            json.dump(CoeTableDict, file)
+        return None
+
+    def Coefficient(self, num_config)->float:
+        '''
+        Return the coefficient in front of each basis (configuration) by Wick's theorem.
+        <(-ic_{a1} c_{b1}) (-ic_{a2} c_{b2})... > = sum over all possible parings of 
+        <-ic_{ai} c_{bj}> products.
+        The coefficients can be expressed as the determinents of correlation matrices defined as G_{ij} = <c_Ai c_Bj>
+        The coefficient in front of each basis (configuration). 
+        siteA and siteB are np.arrays, whose elements are end points of the configuration.
+
+        We should be careful that <(-ic1c2)(-ic3c4)> changes sign when we permute the fermionic operators to <(-ic1c4)(-ic3c2)>.
+
+        Note that the correlators are purely imaginary, so the calculation can be done under dtype=float 
+        '''
+        if not os.path.isfile(self.path + '/CoeTable.json'):    # Create CoeTable first if it doesn't exists in the disk
+            self.calculate_CoefficientTable()
+            [setA, setB] = self.Endpoints(num_config)
+            return self.Coefficient_engine(setA=setA, setB=setB) 
+        else:                                                   # load CoeTable from the disk if it exists.
+            if self.CoeTable_loaded:            # if CoeTable has been loaded, then use the the table kept one instead of loaded it again and again. 
+                                                # Note that self._CoeTable_loaded will turn to be True once self.CoeTable_loaded is called.
+                coe_dict = self._CoeTable
+            else:
+                with open(self.path + '/CoeTable.json', 'r') as file:
+                    coe_dict = json.load(file)
+            return coe_dict['%d' % num_config]
     
     ################### dictionary ###################
 
@@ -607,38 +674,61 @@ class SpinSystem:
         Wh, Wv = self.wilson_loop(direction='horizontal'), self.wilson_loop(direction='vertical')
         I = sp.identity(self.dim, format='csr')
         return  0.25 * (I + Wh) @ (I + Wv) 
-    
-    def EndpointSets(self)->list[list[list,list]]:
-        """
-        output all the possible sets of endpoints
 
-        pairing = 
-        [   [setA1, setB1],
-            [setA2, setB2],
-        ...
-        ]
+    def CreatingEndpointSets(self)->None:
         """
-        pairing = []    # initialize the pairing data
+        Store all possible sets of endpoints in a dictionary
+
+        EndpointSets_w_h
+        ├── {
+                config1.npy: [setA1, setB1]
+                config2.npy: [setA2, setB2]
+                ...
+            }
+        """
+        print('\033[34mCreating EndpointSets\033[0m')
+
+        EndpointSets_dict = {}
 
         ### sort lattice sites into A and B sublattices
         A_all = []
         B_all = []
         
-        nA = 0
-        nB = 0
         for i in np.arange(self.N, dtype=int):
             if i%2 == 0:
                 B_all.append(i)
             else:
                 A_all.append(i)
-        
+
+        num_config = 0
         for n in range(np.size(A_all)+1):   # loop over number of pairings. n=0 means no pairing, i.e. vacuum: identity matrix. n=2 means 2 pairings, i.e. 4 end points.
-            comb_A = np.array(list(combinations(A_all, n)))
-            comb_B = np.array(list(combinations(B_all, n)))
+            print('\033[34mEndpointSet: %d-points configurations \033[0m' % n)
+            comb_A = list(combinations(A_all, n))
+            comb_B = list(combinations(B_all, n))
             for i in range(comb(np.size(A_all), n, exact=True)):    # loop over all possible choices of n type-A sites
                 for j in range(comb(np.size(B_all), n, exact=True)):    # loop over all possible choices of n type-B sites
-                    pairing.append([comb_A[i,:], comb_B[j,:]])
-        return pairing
+                    # print([[int(x) for x in comb_A[i]], [int(x) for x in comb_B[j]]])
+                    EndpointSets_dict[num_config] = [[int(x) for x in comb_A[i]], [int(x) for x in comb_B[j]]]
+                    num_config += 1
+        print('\033[34mEndpointSets creation complete\033[0m')
+        os.makedirs(name='EndpointSets', exist_ok=True)
+        with open('EndpointSets/w_%d_h_%d.json'  % (self.width, self.height), "w") as file:
+            json.dump(EndpointSets_dict, file)  
+
+        return None
+
+    def Endpoints(self, num_config)->np.ndarray:
+        """
+        Return the n-th endpoint configuration [setA1, setB1]
+        """
+        if not os.path.isfile('EndpointSets/w_%d_h_%d.json' % (self.width, self.height)):
+            self.CreatingEndpointSets()
+        if not self.EndpointSets_loaded:    # use the kept file if it has been loaded instead of repeatedly loading it.
+            with open('EndpointSets/w_%d_h_%d.json' % (self.width, self.height), "r") as file:
+                endpoint_dict = json.load(file)  
+        else:
+            endpoint_dict = self._EndpointSets
+        return endpoint_dict['%d' % num_config]
     
     def calculate_coe(self, update:bool=False)->dict:
         """
@@ -649,7 +739,7 @@ class SpinSystem:
 
         if os.path.isfile(self.path  + '/' + "coefficients.json"):
             with open(self.path  + '/' + "coefficients.json", "r") as file:
-                coe_dic = json.load(coe_dic, file)  
+                coe_dic = json.load(file)  
             return  coe_dic
         else:
             coe_dic = {}
@@ -658,14 +748,14 @@ class SpinSystem:
             for D in range(len(config)):
                 setA, setB = config[D]
 
-                coe = self.Coefficient(setA=setA, setB=setB)
+                coe = self.Coefficient(num_config=D)
                 coe_dic[D] = coe
 
                 #print('\033[34mProgress Report: Computing coefficients\033[0m')
-                print('\033[34mProgress Report: The %d-th configuration (size: %d sites) done\033[0m' % (D, 2*len(setA)))
+                #print('\033[34mProgress Report: The %d-th configuration (size: %d sites) done\033[0m' % (D, 2*len(setA)))
 
             with open(self.path  + '/' + "coefficients.json", "w") as file:
-                    json.dump(coe_dic, file)  
+                json.dump(coe_dic, file)  
             return coe_dic
     
     def density_matrix(self, update:bool=False)->np.ndarray:
@@ -688,11 +778,11 @@ class SpinSystem:
                 Sigma = self.SigmaOp(setA=setA, setB=setB)
                 #print('\033[34mProgress Report: Constructing string operators\033[0m')
 
-                coe = self.Coefficient(setA=setA, setB=setB)
+                coe = self.Coefficient(num_config=D)
                 #print('\033[34mProgress Report: Computing coefficients\033[0m')
 
                 rho = coe * Sigma if rho is None else rho + coe * Sigma
-                print('\033[34mProgress Report: The %d-th configuration (size: %d sites) done\033[0m' % (D, 2*len(setA)))
+                #print('\033[34mProgress Report: The %d-th configuration (size: %d sites) done\033[0m' % (D, 2*len(setA)))
             
             Np, p_proj = self.plaquette_projector()
             rho = 2 ** (-(self.N - Np)) * self.topo_projector() @  p_proj @ rho 
@@ -1162,11 +1252,11 @@ class SpinSystem:
                 Sigma = self.SigmaOp(setA=setA, setB=setB)
                 #print('\033[34mProgress Report: Constructing string operators\033[0m')
 
-                coe = self.Coefficient(setA=setA, setB=setB)
+                coe = self.Coefficient(num_config=D)
                 #print('\033[34mProgress Report: Computing coefficients\033[0m')
 
                 rho = coe * Sigma if rho is None else rho + coe * Sigma
-                print('\033[34mProgress Report: The %d-th configuration (size: %d sites) done\033[0m' % (D, 2*len(setA)))
+                #print('\033[34mProgress Report: The %d-th configuration (size: %d sites) done\033[0m' % (D, 2*len(setA)))
             
             Np, p_proj = self.plaquette_projector()
             rho = 2 ** (-(self.N - Np)) * self.topo_projector() @  p_proj @ rho 
@@ -1176,28 +1266,70 @@ class SpinSystem:
             sp.save_npz(self.path+'/'+'density-matrix.npz', rho)    # do not use np.save to save a sparse matrix
             
             return  rho
-    
+
+    ################### quantum magic ###################
+
+    def norm_cond_test(self)->float:
+        value = 0
+        for D in range(int(math.comb(self.N, int(self.N/2)))):   # there are \binom(N, N/2) good configurations in total
+            coe = self.Coefficient(num_config=D)
+            # print('\033[34mProgress Report: Configuration %d\033[0m' % D)
+            value += coe**2
+        return value / 2**(self.N/2)
+
+    def stab_renyi_entropy(self, alpha)->np.ndarray:
+        """
+        Compute the alpha-stabilizer Renyi entropy of the Kitaev ground state
+        M_alpha = (1-alpha)^{-1} ln( 2^{-N/2} * sum_{[D]} C_D^{2*alpha})
+        """  
+
+        if alpha == 1:
+            entropy = 0 
+            for D in range(int(math.comb(self.N, int(self.N/2)))):
+
+                coe = self.Coefficient(num_config=D)
+                # print('\033[34mProgress Report: Configuration %d\033[0m' % D)
+
+                if coe == 0:
+                    pass
+                else:
+                    entropy += coe**2 * np.log(coe**2)
+
+            return  -2**(-self.N/2) * entropy
+        else:
+            exp_entropy = 0 # the function inside the log, i.e., 2^{-N/2} * sum_{[D]} C_D^{2*alpha}
+            for D in range(int(math.comb(self.N, int(self.N/2)))):
+
+                coe = self.Coefficient(num_config=D)
+                # print('\033[34mProgress Report: Configuration %d\033[0m' % D)
+
+                exp_entropy += coe**(2*alpha)
+                
+            exp_entropy = 2**(-self.N/2) * exp_entropy
+
+            return  (1-alpha)**(-1) * np.log(exp_entropy)
+
 ################################## extra functions ##################################
 
 def PauliMultRule(type1:str, type2:str)->tuple[np.complex64, str]:
-        '''
-        RULE: the Pauli type must be capital
-        \sigma^type1 \sigma^type2 = ImagCoe \sigma^ResultType
-        '''
-        rule = {
-            'XY': (1j, 'Z'),    'YX': (-1j, 'Z'),
-            'YZ': (1j, 'X'),    'ZY': (-1j, 'X'),
-            'ZX': (1j, 'Y'),    'XZ': (-1j, 'Y'),
-            'idX': (1, 'X'),    'Xid': (1, 'X'),
-            'idY': (1, 'Y'),    'Yid': (1, 'Y'),
-            'idZ': (1, 'Z'),    'Zid': (1, 'Z'),
-            'XX': (1, 'id'),
-            'YY': (1, 'id'),
-            'ZZ': (1, 'id'),
-            'idid': (1, 'id')
-            }
-        comb_str = type1 + type2
-        return  rule[comb_str]
+    '''
+    RULE: the Pauli type must be capital
+    \sigma^type1 \sigma^type2 = ImagCoe \sigma^ResultType
+    '''
+    rule = {
+        'XY': (1j, 'Z'),    'YX': (-1j, 'Z'),
+        'YZ': (1j, 'X'),    'ZY': (-1j, 'X'),
+        'ZX': (1j, 'Y'),    'XZ': (-1j, 'Y'),
+        'idX': (1, 'X'),    'Xid': (1, 'X'),
+        'idY': (1, 'Y'),    'Yid': (1, 'Y'),
+        'idZ': (1, 'Z'),    'Zid': (1, 'Z'),
+        'XX': (1, 'id'),
+        'YY': (1, 'id'),
+        'ZZ': (1, 'id'),
+        'idid': (1, 'id')
+        }
+    comb_str = type1 + type2
+    return  rule[comb_str]
         
 def pauliwords_mult(pauliword1:dict, pauliword2:dict)->tuple[np.complex64, dict]:
     """
