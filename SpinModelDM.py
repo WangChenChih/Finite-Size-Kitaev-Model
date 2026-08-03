@@ -29,6 +29,7 @@ class SpinSystem:
         self.height = int(height)
         self.N = int(width*height) # total number of sites
         self.dim = int(2**(width*height)) # 2^N, the dimenIon of the total Hilbert space
+        self.num_total_config = int(comb(self.N, int(self.N/2)))
         
         self._Jx = Jx
         self._Jy = Jy
@@ -36,9 +37,6 @@ class SpinSystem:
 
         self._CoeTable_loaded = False   # if the CoeTable has been loaded, then keep it to avoid repleatedly loeading it again and again.
         self._CoeTable = None
-
-        self._EndpointSets_loaded = False
-        self._EndpointSets = None
 
         self.I = sp.identity(2, format="csr")
         self.X = np.array([[0,1],[1,0]], dtype = np.complex64)
@@ -55,7 +53,7 @@ class SpinSystem:
     @Jx.setter
     def Jx(self, Jx: float):
         self._Jx = Jx
-        if not os.path.isdir(self.path):
+        if not os.path.isdir(self.datapath):
             self.calculate_CorrTable()
         self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
         return
@@ -66,7 +64,7 @@ class SpinSystem:
     @Jy.setter
     def Jy(self, Jy: float):
         self._Jy = Jy
-        if not os.path.isdir(self.path):
+        if not os.path.isdir(self.datapath):
             self.calculate_CorrTable()
         self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
         return
@@ -77,13 +75,13 @@ class SpinSystem:
     @Jz.setter
     def Jz(self, Jz: float):
         self._Jz = Jz
-        if not os.path.isdir(self.path):
+        if not os.path.isdir(self.datapath):
             self.calculate_CorrTable()
         self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
         return
     
     @property
-    def path(self):
+    def datapath(self):
         file_path = "data/w_%d_h_%d/Jx_%.3f_Jy_%.3f_Jz_%.3f" % (self.width, self.height, self.Jx, self.Jy, self.Jz)
         return file_path
 
@@ -91,18 +89,9 @@ class SpinSystem:
     def CoeTable_loaded(self):  # load CoeTable once it is called
         initial = self._CoeTable_loaded # store the initial situation so that it won't be overwritten
         if not self._CoeTable_loaded:   # load CoeTable if it has not been loaded
-            with open(self.path + '/CoeTable.json', 'r') as file:
+            with open(self.datapath + '/CoeTable.json', 'r') as file:
                 self._CoeTable = json.load(file)
         self._CoeTable_loaded = True
-        return initial
-
-    @property
-    def EndpointSets_loaded(self):
-        initial = self._EndpointSets_loaded
-        if not self._EndpointSets_loaded:
-            with open('EndpointSets/w_%d_h_%d.json' % (self.width, self.height), 'r') as file:
-                self._EndpointSets = json.load(file)
-        self._EndpointSets_loaded = True
         return initial
     
     ################### correlation functions ###################
@@ -161,15 +150,16 @@ class SpinSystem:
         print('\033[34mCreating CorrTable\033[0m')
         CorrTable = {}
         for n in range(self.N):
-            print('\033[34m%d-th corr function\033[0m' % n)
+            # print('\033[34m%d-th corr function\033[0m' % n)
             if n%2 == 0:    # BB pairing is always zero
                 continue
 
             CorrTable[n] = self.corr_init(na=n, nb=0)
         
-        os.makedirs(name=self.path, exist_ok=True)
-        with open(self.path  + '/' + "CorrTable.json", "w") as file:
+        os.makedirs(name=self.datapath, exist_ok=True)
+        with open(self.datapath  + '/' + "CorrTable.json", "w") as file:
             json.dump(CorrTable, file)  
+        print('\033[34mCorrTable creation complete\033[0m')
         return
     
     def corr(self, na:int, nb:int, update:bool=False)->float:
@@ -178,10 +168,10 @@ class SpinSystem:
         This function is valid only for PBC
         """
         if update:
-            os.remove(self.path+'/'+'CorrTable.json')
+            os.remove(self.datapath+'/'+'CorrTable.json')
 
-        if os.path.isfile(self.path+'/'+'CorrTable.json'):
-            with open(self.path + '/' + "CorrTable.json", "r") as file:
+        if os.path.isfile(self.datapath+'/'+'CorrTable.json'):
+            with open(self.datapath + '/' + "CorrTable.json", "r") as file:
                 CorrTable = json.load(file)
 
             la, sa = self.dictionary_n_to_l(label=na)
@@ -189,7 +179,7 @@ class SpinSystem:
 
             dl, ds = (la - lb)%self.height, (sa - sb)%self.width
             dn = self.dictionary_l_to_n(layer=dl, site=ds)
-            #print('dn = %d' % dn)
+            # print('dn = %d' % dn)
             return CorrTable["%d" % dn] 
         else:
             self.calculate_CorrTable()
@@ -226,13 +216,19 @@ class SpinSystem:
                 return np.linalg.det(corr_matrix)
 
     def calculate_CoefficientTable(self):
+        print('\033[34mCreating coefficient table for Jx=%.3f, Jy=%.3f, Jz=%.3f\033[0m' % (self.Jx, self.Jy, self.Jz))
         CoeTableDict = {}
-        for D in range(int(math.comb(self.N, int(self.N/2)))):   # there are \binom(N, N/2) good configurations in total
-            [setA, setB] = self.Endpoints(D)
+        progress = 1
+        for D in range(self.num_total_config):   # there are \binom(N, N/2) good configurations in total
+            [setA, setB] = number_to_config(N=self.N, number=D)
             CoeTableDict[D] = self.Coefficient_engine(setA=setA, setB=setB)
-            # print('\033[34mProgress Report: Configuration %d\033[0m' % D)
-        os.makedirs(self.path, exist_ok=True)
-        with open(self.path + '/CoeTable.json', 'w') as file:
+
+            if int(10 * D / self.num_total_config) >= progress:
+                print('\033[34mProgress: %d/10\033[0m' % (progress))
+                progress += 1
+
+        os.makedirs(self.datapath, exist_ok=True)
+        with open(self.datapath + '/CoeTable.json', 'w') as file:
             json.dump(CoeTableDict, file)
         return None
 
@@ -249,16 +245,16 @@ class SpinSystem:
 
         Note that the correlators are purely imaginary, so the calculation can be done under dtype=float 
         '''
-        if not os.path.isfile(self.path + '/CoeTable.json'):    # Create CoeTable first if it doesn't exists in the disk
+        if not os.path.isfile(self.datapath + '/CoeTable.json'):    # Create CoeTable first if it doesn't exists in the disk
             self.calculate_CoefficientTable()
-            [setA, setB] = self.Endpoints(num_config)
+            [setA, setB] = number_to_config(N=self.N, number=num_config)
             return self.Coefficient_engine(setA=setA, setB=setB) 
         else:                                                   # load CoeTable from the disk if it exists.
             if self.CoeTable_loaded:            # if CoeTable has been loaded, then use the the table kept one instead of loaded it again and again. 
                                                 # Note that self._CoeTable_loaded will turn to be True once self.CoeTable_loaded is called.
                 coe_dict = self._CoeTable
             else:
-                with open(self.path + '/CoeTable.json', 'r') as file:
+                with open(self.datapath + '/CoeTable.json', 'r') as file:
                     coe_dict = json.load(file)
             return coe_dict['%d' % num_config]
     
@@ -674,89 +670,6 @@ class SpinSystem:
         Wh, Wv = self.wilson_loop(direction='horizontal'), self.wilson_loop(direction='vertical')
         I = sp.identity(self.dim, format='csr')
         return  0.25 * (I + Wh) @ (I + Wv) 
-
-    def CreatingEndpointSets(self)->None:
-        """
-        Store all possible sets of endpoints in a dictionary
-
-        EndpointSets_w_h
-        ├── {
-                config1.npy: [setA1, setB1]
-                config2.npy: [setA2, setB2]
-                ...
-            }
-        """
-        print('\033[34mCreating EndpointSets\033[0m')
-
-        EndpointSets_dict = {}
-
-        ### sort lattice sites into A and B sublattices
-        A_all = []
-        B_all = []
-        
-        for i in np.arange(self.N, dtype=int):
-            if i%2 == 0:
-                B_all.append(i)
-            else:
-                A_all.append(i)
-
-        num_config = 0
-        for n in range(np.size(A_all)+1):   # loop over number of pairings. n=0 means no pairing, i.e. vacuum: identity matrix. n=2 means 2 pairings, i.e. 4 end points.
-            print('\033[34mEndpointSet: %d-points configurations \033[0m' % n)
-            comb_A = list(combinations(A_all, n))
-            comb_B = list(combinations(B_all, n))
-            for i in range(comb(np.size(A_all), n, exact=True)):    # loop over all possible choices of n type-A sites
-                for j in range(comb(np.size(B_all), n, exact=True)):    # loop over all possible choices of n type-B sites
-                    # print([[int(x) for x in comb_A[i]], [int(x) for x in comb_B[j]]])
-                    EndpointSets_dict[num_config] = [[int(x) for x in comb_A[i]], [int(x) for x in comb_B[j]]]
-                    num_config += 1
-        print('\033[34mEndpointSets creation complete\033[0m')
-        os.makedirs(name='EndpointSets', exist_ok=True)
-        with open('EndpointSets/w_%d_h_%d.json'  % (self.width, self.height), "w") as file:
-            json.dump(EndpointSets_dict, file)  
-
-        return None
-
-    def Endpoints(self, num_config)->np.ndarray:
-        """
-        Return the n-th endpoint configuration [setA1, setB1]
-        """
-        if not os.path.isfile('EndpointSets/w_%d_h_%d.json' % (self.width, self.height)):
-            self.CreatingEndpointSets()
-        if not self.EndpointSets_loaded:    # use the kept file if it has been loaded instead of repeatedly loading it.
-            with open('EndpointSets/w_%d_h_%d.json' % (self.width, self.height), "r") as file:
-                endpoint_dict = json.load(file)  
-        else:
-            endpoint_dict = self._EndpointSets
-        return endpoint_dict['%d' % num_config]
-    
-    def calculate_coe(self, update:bool=False)->dict:
-        """
-        calculate the coefficients (expectation values of the string operators) and save the dictionary ``{'D': coe(D)}``
-        """
-        if update:
-            os.remove(self.path  + '/' + "coefficients.json")
-
-        if os.path.isfile(self.path  + '/' + "coefficients.json"):
-            with open(self.path  + '/' + "coefficients.json", "r") as file:
-                coe_dic = json.load(file)  
-            return  coe_dic
-        else:
-            coe_dic = {}
-            config = self.EndpointSets()
-
-            for D in range(len(config)):
-                setA, setB = config[D]
-
-                coe = self.Coefficient(num_config=D)
-                coe_dic[D] = coe
-
-                #print('\033[34mProgress Report: Computing coefficients\033[0m')
-                #print('\033[34mProgress Report: The %d-th configuration (size: %d sites) done\033[0m' % (D, 2*len(setA)))
-
-            with open(self.path  + '/' + "coefficients.json", "w") as file:
-                json.dump(coe_dic, file)  
-            return coe_dic
     
     def density_matrix(self, update:bool=False)->np.ndarray:
         """
@@ -764,15 +677,15 @@ class SpinSystem:
         NOTE: the format of the output and saved density matrix is ``scipy.sparse``. To load the density matrix, please use ``sp.load_npz`` instead of ``np.load``
         """
         if update:  # recalculate the density matrix
-            os.remove(self.path+'/'+'density-matrix.npz')
+            os.remove(self.datapath+'/'+'density-matrix.npz')
 
-        if os.path.isfile(self.path+'/'+'density-matrix.npz'):
-            return sp.load_npz(self.path+'/'+'density-matrix.npz')   
+        if os.path.isfile(self.datapath+'/'+'density-matrix.npz'):
+            return sp.load_npz(self.datapath+'/'+'density-matrix.npz')   
         else:
             config = self.EndpointSets()
 
             rho = None
-            for D in range(len(config)):
+            for D in range(self.num_total_config):
                 setA, setB = config[D]
 
                 Sigma = self.SigmaOp(setA=setA, setB=setB)
@@ -788,8 +701,8 @@ class SpinSystem:
             rho = 2 ** (-(self.N - Np)) * self.topo_projector() @  p_proj @ rho 
             self.rho = rho
 
-            os.makedirs(name=self.path, exist_ok=True)
-            sp.save_npz(self.path+'/'+'density-matrix.npz', rho)    # do not use np.save to save a sparse matrix
+            os.makedirs(name=self.datapath, exist_ok=True)
+            sp.save_npz(self.datapath+'/'+'density-matrix.npz', rho)    # do not use np.save to save a sparse matrix
             
             return  rho
 
@@ -1230,7 +1143,7 @@ class SpinSystem:
 
         isZ2_filename = '_Z2sym' if Z2sym else ''
 
-        pathname = self.path+'/'+'density-matrix_momentum-block' + isZ2_filename 
+        pathname = self.datapath+'/'+'density-matrix_momentum-block' + isZ2_filename 
         os.makedirs(name=pathname, exist_ok=True)
 
         save_filename = pathname + '/' + 'kx_%d_ky_%d' % (k[0], k[1])
@@ -1246,7 +1159,7 @@ class SpinSystem:
             config = self.EndpointSets()
 
             rho = None
-            for D in range(len(config)):    # looping all the possible configurations
+            for D in range(self.num_total_config):    # looping all the possible configurations
                 setA, setB = config[D]
 
                 Sigma = self.SigmaOp(setA=setA, setB=setB)
@@ -1262,8 +1175,8 @@ class SpinSystem:
             rho = 2 ** (-(self.N - Np)) * self.topo_projector() @  p_proj @ rho 
             self.rho = rho
 
-            os.makedirs(name=self.path, exist_ok=True)
-            sp.save_npz(self.path+'/'+'density-matrix.npz', rho)    # do not use np.save to save a sparse matrix
+            os.makedirs(name=self.datapath, exist_ok=True)
+            sp.save_npz(self.datapath+'/'+'density-matrix.npz', rho)    # do not use np.save to save a sparse matrix
             
             return  rho
 
@@ -1271,7 +1184,7 @@ class SpinSystem:
 
     def norm_cond_test(self)->float:
         value = 0
-        for D in range(int(math.comb(self.N, int(self.N/2)))):   # there are \binom(N, N/2) good configurations in total
+        for D in range(self.num_total_config):   
             coe = self.Coefficient(num_config=D)
             # print('\033[34mProgress Report: Configuration %d\033[0m' % D)
             value += coe**2
@@ -1284,29 +1197,37 @@ class SpinSystem:
         """  
 
         if alpha == 1:
+            progress = 1
             entropy = 0 
-            for D in range(int(math.comb(self.N, int(self.N/2)))):
+            for D in range(self.num_total_config):
 
                 coe = self.Coefficient(num_config=D)
-                # print('\033[34mProgress Report: Configuration %d\033[0m' % D)
+
+                if int(10 * D / self.num_total_config) >= progress:
+                    # print('\033[34mProgress: %d/10\033[0m' % (progress))
+                    progress += 1
 
                 if coe == 0:
                     pass
                 else:
                     entropy += coe**2 * np.log(coe**2)
-
+            #print('\033[34mEntropy calculation complete\033[0m')
             return  -2**(-self.N/2) * entropy
         else:
             exp_entropy = 0 # the function inside the log, i.e., 2^{-N/2} * sum_{[D]} C_D^{2*alpha}
-            for D in range(int(math.comb(self.N, int(self.N/2)))):
+            progress = 1
+            for D in range(self.num_total_config):
 
                 coe = self.Coefficient(num_config=D)
-                # print('\033[34mProgress Report: Configuration %d\033[0m' % D)
+
+                if int(10 * D / self.num_total_config) >= progress:
+                    # print('\033[34mProgress: %d/10\033[0m' % (progress))
+                    progress += 1
 
                 exp_entropy += coe**(2*alpha)
                 
             exp_entropy = 2**(-self.N/2) * exp_entropy
-
+            #print('\033[34mEntropy calculation complete\033[0m')
             return  (1-alpha)**(-1) * np.log(exp_entropy)
 
 ################################## extra functions ##################################
@@ -1384,3 +1305,114 @@ def read_num(input:str, prompt:str)->int:
                     searching = False
         l += 1
     return  int(num_list)
+
+############# labeling endpoint sets (written using Claude, not by my own)
+
+def _comb_rank(n, k, combo0):
+    """
+    Rank (0-indexed) of a k-subset 'combo0' (sorted, 0-indexed positions
+    from {0,...,n-1}) within the lexicographic ordering produced by
+    itertools.combinations(range(n), k).
+    """
+    rank = 0
+    prev = -1
+    for i, c in enumerate(combo0):
+        for j in range(prev + 1, c):
+            rank += comb(n - 1 - j, k - i - 1)
+        prev = c
+    return rank
+
+
+def _comb_unrank(n, k, rank):
+    """Inverse of _comb_rank: given a 0-indexed rank, return the sorted
+    0-indexed k-subset (as positions in {0,...,n-1})."""
+    result = []
+    x = 0
+    for i in range(k):
+        while True:
+            c = comb(n - 1 - x, k - i - 1)
+            if rank < c:
+                result.append(x)
+                x += 1
+                break
+            else:
+                rank -= c
+                x += 1
+    return result
+
+
+def build_universes(N):
+    """
+    N is the TOTAL number of elements across both sets; each set has
+    M = N/2 elements.
+    Universe 1: odd integers  1, 3, 5, ..., N-1
+    Universe 2: even integers 0, 2, 4, ..., N-2
+    e.g. N=4 -> U1=[1,3], U2=[0,2]
+    """
+    if N % 2 != 0:
+        raise ValueError("N must be even (it's the total element count "
+                          "across both equally-sized sets)")
+    U1 = list(range(1, N, 2))   # odd:  1, 3, ..., N-1
+    U2 = list(range(0, N, 2))   # even: 0, 2, ..., N-2
+    assert len(U1) == len(U2) == N // 2, (U1, U2)
+    return U1, U2
+
+
+def config_to_number(N, S1, S2, one_indexed=True):
+    """
+    U1 = odd integers 1..N-1, U2 = even integers 0..N-2 (each of size
+    M = N/2). S1 must be a subset of U1, S2 a subset of U2, both the
+    same size k. Returns the position of (S1, S2) in the enumeration
+    order:
+        k=0: [[],[]]
+        k=1: [[U1[0]],[U2[0]]], [[U1[0]],[U2[1]]], ..., [[U1[1]],[U2[0]]], ...
+        ...
+        k=M: [[all of U1],[all of U2]]
+    """
+    U1, U2 = build_universes(N)
+    M = len(U1)
+    pos1 = {v: i for i, v in enumerate(U1)}
+    pos2 = {v: i for i, v in enumerate(U2)}
+
+    S1, S2 = list(S1), list(S2)
+    k = len(S1)
+    if len(S2) != k:
+        raise ValueError("S1 and S2 must have the same size")
+    if len(set(S1)) != k or len(set(S2)) != k:
+        raise ValueError("S1 and S2 must have no repeated elements")
+    if any(x not in pos1 for x in S1):
+        raise ValueError(f"S1 elements must come from the odd universe {U1}")
+    if any(x not in pos2 for x in S2):
+        raise ValueError(f"S2 elements must come from the even universe {U2}")
+
+    # how many pairs precede this k-block
+    offset = sum(comb(M, j) ** 2 for j in range(k))
+
+    # rank of S1 within U1, and S2 within U2 (map elements -> positions first)
+    r1 = _comb_rank(M, k, sorted(pos1[x] for x in S1))
+    r2 = _comb_rank(M, k, sorted(pos2[x] for x in S2))
+
+    idx = offset + r1 * comb(M, k) + r2
+    return idx + 1 if one_indexed else idx
+
+
+def number_to_config(N, number, one_indexed=True):
+    """Inverse: given the position number, return (S1, S2) using the
+    actual odd/even values from U1, U2."""
+    U1, U2 = build_universes(N)
+    M = len(U1)
+
+    idx = number - 1 if one_indexed else number
+    k = 0
+    while True:
+        block = comb(M, k) ** 2
+        if idx < block:
+            break
+        idx -= block
+        k += 1
+
+    ck = comb(M, k)
+    r1, r2 = divmod(idx, ck)
+    S1 = [U1[i] for i in _comb_unrank(M, k, r1)]
+    S2 = [U2[i] for i in _comb_unrank(M, k, r2)]
+    return S1, S2
