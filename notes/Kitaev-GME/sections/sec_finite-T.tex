@@ -1,0 +1,972 @@
+\section{Finite-Temperature Density Matrix}
+In general, the exact form of a finite-temperature density matrix of a quantum spin system is notoriously difficult to obtain. Here, we use a perturbation approach to obtain an approximate form of the density matrix of the Kitaev model in the toric-code limit (anisotropic limit). In this case, the Kitaev Hamiltonian $H_K$ can be separated into the main part $H_Z$ ($z$-direction) and the \textit{perturbation} $H'$ ($x$- and $y$-direction)
+\[
+H_Z = -\sum_{\anglelr{ij} \in Z}\sigma^z_i \sigma^z_j
+\]
+Here, $J_z$ is set to be unit.
+\[
+H' 
+= 
+-J_x\sum_{\anglelr{ij} \in X}\sigma^x_i \sigma^x_j
++
+-J_y\sum_{\anglelr{ij} \in Y}\sigma^y_i \sigma^y_j
+\equiv
+H_X + H_Y
+\]
+
+Suppose the thermal state of the Kitaev model takes the form of a Gibbs state $\rho = \frac{1}{Z}e^{-\beta H_K}$, then the Gibbs state can be expressed using the interaction picture
+\begin{equation}
+    \rho = \frac{1}{Z} e^{-\beta\lr{H_Z + H'}} = \frac{1}{Z} e^{-\beta H_Z} 
+    \mrm{T}_\tau \exp\lr{-\int_{0}^{\beta}\mrm{d}\tau' H'_I(\tau')}
+\end{equation}
+where
+\begin{equation}
+    H'_I(\tau) = e^{H_Z\tau} H' e^{-H_Z\tau}
+\end{equation}
+The partition function can be computed \alert{(?)}
+\[
+Z = \Tr\lr{e^{-\beta H_K}}
+\]
+
+\[
+e^{-\beta H_Z} = \exp \lr{\beta \sum_{\anglelr{ij}\in Z} \sigma^z_i\sigma^z_j} = \prod_{\anglelr{ij}\in Z}e^{\beta \sigma^z_i\sigma^z_j} = \prod_{\anglelr{ij}\in Z}\lrm{\cosh\beta + \lr{\sinh\beta}\sigma^z_i\sigma^z_j}
+\]
+It is straightforward to obtain the trace of this operator,
+\[
+\Tr\lr{e^{-\beta H_Z}} = 2^N\lr{\cosh\beta}^{N/2},
+\]
+where $N$ is the number of spins in the system.
+
+\[
+\lim_{\beta \to \infty} \frac{e^{-\beta H_Z}}{\Tr\lr{e^{-\beta H_Z}}} 
+= 
+\frac{1}{2^N}\lim_{\beta \to \infty}  \prod_{\anglelr{ij}\in Z}\lrm{1 + \lr{\tanh\beta}\sigma^z_i\sigma^z_j}
+=
+\frac{1}{2^{N/2}}
+\prod_{\anglelr{ij}\in Z}\lr{\frac{1 + \sigma^z_i\sigma^z_j}{2}}
+\]
+The component for the $z$-dimers takes the correct form, although there is no plaquette projector. Involving $H_X$ and $H_Y$ is necessary to reproduce the plaquette projector, but the precise way in which the plaquette projector is produced is another story. At least we know that the plaquette projector is hidden in the following operator that has appeared in the finite-temperature density matrix shown earlier
+\begin{equation}\label{eq:plaquette-proj-criterion}
+    \prod_p\lr{\frac{\mathds{1} + W_p}{2}}
+\propto
+%\lr{\prod_{\anglelr{ij}\in Z}\sigma^z_i\sigma^z_j}
+\lim_{\beta\to \infty}
+\frac{Z_0(\beta)}{Z(\beta)}
+\mrm{T}_\tau \exp\lr{-\int_{0}^{\beta}\mrm{d}\tau' H'_I(\tau')}
+\end{equation}
+where $Z_0 = \Tr\lrm{\exp\lr{-\beta H_Z}}$ and $Z = \Tr\lrm{\exp\lr{-\beta H_K}}$. Or, it is also possible to involve the Pauli-$z$ operators as follows
+\begin{equation}\label{eq:plaquette-proj-criterion-2}
+    \prod_p\lr{\frac{\mathds{1} + W_p}{2}}
+\propto
+%\lr{\prod_{\anglelr{ij}\in Z}\sigma^z_i\sigma^z_j}
+\lim_{\beta\to \infty}
+\frac{Z_0(\beta)}{Z(\beta)}
+\mrm{T}_\tau \exp\lr{-\int_{0}^{\beta}\mrm{d}\tau' H'_I(\tau')}
+\end{equation}
+which is equivalent to the identity for the $z$-dimer density matrix. However, we have to bear in mind that the perturbation Hamiltonian $H'_I(\tau)$ in the interaction picture already has the Pauli-$z$ operators.
+
+
+
+\alert{
+\begin{itemize}
+    \item Goal: Figure out where the plaquette projector comes from the thermal state.
+    \item The plaquette projector, along with the equivalence class structure, is one of the manifestations of \textit{fractionalization}. We wonder how it takes shape and \textit{vaporizes}.~\cite{Nasu-Udagawa-Motome_2014}.
+    \item From hindsight, it is reasonable to choose the toric code limit, since a gapped phase is more stable for preserving the topological feature against thermal fluctuation.
+\end{itemize}
+}
+
+\[
+e^{H_Z\tau} H_X e^{-H_Z\tau} = H_X + \tau [H_Z,H_X] + \frac{1}{2!}\tau^2 [H_Z,[H_Z,H_X]] + \cdots
+\]
+
+\[
+[H_Z,H_X] 
+= J_x\sum_{\anglelr{ij}\in Z} \sum_{\anglelr{kl}\in X}[\sigma^z_i\sigma^z_j, \sigma^x_k\sigma^x_l]
+=
+2iJ_x\sum_{ijk}\sigma^z_i\sigma^y_j\sigma^x_k
+\]
+Higher-order terms generate longer strings in the direction along $X$ or $Y$, which can be discussed separately. 
+
+\alert{Can the plaquette projector, which is a topological object, be produced using perturbation theory? It seems that it is a non-perturbative feature of the system.}
+
+\subsection{Kitaev-Heisenberg Model}
+\begin{equation}
+    H = -\sum_{\anglelr{ij}} K_{\alpha_{ij}}  \sigma^{\alpha_{ij}}_i \sigma^{\alpha_{ij}}_j
+    -
+    J_H \sum_{\anglelr{ij}} \bog{\sigma}_i \cdot \bog{\sigma}_j
+\end{equation}
+with $J_H \ll K$
+
+\begin{equation}
+    \rho  
+    = 
+    \frac{
+    \Tr\lr{e^{-\beta H_K}}
+    }{
+    \Tr\lr{e^{-\beta H}}
+    } 
+    \frac{e^{-\beta H_K}
+    }{
+    \Tr\lr{e^{-\beta H_K}}
+    } 
+    \mrm{T}_\tau \exp\lr{-\int_{0}^{\beta}\mrm{d}\tau' H^{(I)}_J(\tau')}
+\end{equation}
+
+\begin{equation}
+    H^{(I)}_J(\tau) = e^{H_K\tau} H_J e^{-H_K\tau}
+\end{equation}
+
+\[
+\lim_{\beta\to\infty} 
+\frac{
+    \Tr\lr{e^{-\beta H_K}}
+    }{
+    \Tr\lr{e^{-\beta H}}
+    } 
+=
+\lim_{\beta \to\infty} 
+\frac{1}{e^{-\beta \Delta E}}
+\]
+where $\Delta E$ is the energy shift in the ground state due to the perturbation.
+
+\[
+\lim_{\beta\to\infty}
+\frac{e^{-\beta H_K}
+    }{
+    \Tr\lr{e^{-\beta H_K}}
+    } 
+=
+\rho_0
+=
+\frac{1}{2^{N^A - N^A_p}}
+\mathcal{P}^{(p)} \sum_{[\mathfrak{D}]} \mathfrak{C}_\mathfrak{D} \Sigma_\mathfrak{D}
+\]
+At zero temperature
+\[
+\rho 
+=
+\rho_0
+\lim_{\beta\to\infty}
+\mrm{T}_\tau 
+\exp\lrm{
+    -\int_{0}^{\beta}
+    \mrm{d}\tau' 
+    \lr{
+    H^{(I)}_J(\tau') - \Delta E
+    }
+}
+\equiv
+\rho_0
+\lim_{\beta\to\infty}
+\mrm{T}_\tau 
+\exp\lrm{
+    -\int_{0}^{\beta}
+    \mrm{d}\tau' 
+    \tilde{H}^{(I)}_J(\tau')
+}
+\]
+
+\subsection{Density Matrix Perturbation Method}
+Assume that the density matrix can be expressed in terms of a series expansion  $\lrg{\rho_i}$,
+\[
+\rho = \rho_0 + \lambda \rho_1 + \lambda^2 \rho_2 + \cdots
+\]
+where $\lambda$ is the bookkeeping parameter that determines the order. Assume that $\rho$ is a ground state of the Hamiltonian $H = H_0 + \lambda H'$ and $\rho_0$ is the density matrix of the unperturbed Hamiltonian $H_0$. The idenpotency constraint 
+\[
+\lr{
+\rho_0 + \lambda \rho_1 + \lambda^2 \rho_2 + \cdots
+}^2
+=
+\rho_0 + \lambda \rho_1 + \lambda^2 \rho_2 + \cdots
+\]
+gives the following hierarchy of relations
+\begin{equation}
+    \left\{
+    \begin{aligned}
+        \rho_0 &= \rho_0^2 \\
+        \rho_1 &= \rho_0 \rho_1 + \rho_1 \rho_0 \\
+        \rho_2 &= \rho_0\rho_2 + \rho_1^2 + \rho_2\rho_0 \\
+        &\vdots
+    \end{aligned}
+    \right.
+\end{equation}
+The eigenstate constraint 
+\[
+[H,\rho] = [ H_0+\lambda H',  \rho_0 + \lambda \rho_1 + \lambda^2 \rho_2 + \cdots] = 0
+\]
+gives the following relations,
+\begin{equation}\label{eq:energy-hierarchy}
+    \left\{
+    \begin{aligned}
+        & [H_0, \rho_0] = 0 \\
+        & [H_0, \rho_1] + [H', \rho_0] = 0 \\
+        & [H_0, \rho_2] + [H', \rho_1] = 0 \\
+        & \qquad \vdots
+    \end{aligned}
+    \right.
+\end{equation}
+Apparently, $\rho_0$ is the density matrix of the ground state of $H_0$. The second relation of Eq.~\eqref{eq:energy-hierarchy} gives
+\[
+\bra{m}\rho_1 \ket{n} 
+=
+\frac{
+\bra{m}H'\ket{0}\delta_{n,0} - \bra{0}H'\ket{n} \delta_{m,0}
+}{
+E_n - E_m
+}
+\]
+
+\begin{align*}
+    \rho_1 
+    &=
+    \sum_{mn}
+    \ket{m}
+        \frac{
+        \bra{m}H'\ket{0}\delta_{n,0} - \bra{0}H'\ket{n} \delta_{m,0}
+        }{
+        E_n - E_m
+        }
+    \bra{n} \\
+    &=
+    \lr{
+    \sum_{m\neq 0} \frac{\ket{m}\bra{m}}{E_0 - E_m}
+    } H' \rho_0
+    +
+    \rho_0 H'
+    \lr{
+    \sum_{m\neq 0} \frac{\ket{m}\bra{m}}{E_0 - E_m}
+    }
+\end{align*}
+If we define
+\begin{equation}
+    \tilde{G}_0
+    \equiv
+    \sum_{m\neq 0} \frac{\ket{m}\bra{m}}{E_0 - E_m}
+    =
+    Q_0 \lr{E_0 - H_0}^{-1} Q_0
+\end{equation}
+with $Q_0 \equiv \mathds{1} - \rho_0$ the projector onto the space orthogonal to the ground state, then the first-order density matrix can be written as
+\begin{equation}
+    \rho_1 = \tilde{G}_0 H' \rho_0 + \rho_0 H' \tilde{G}_0
+\end{equation}
+
+\[
+\bra{m} \rho_2 \ket{n}
+=
+\bra{m}\lr{H'\rho_1 - \rho_1 H'} \ket{n}
+=
+\bra{m}\lr{H'\rho_1 - \rho_1 H'} \ket{n}
+\]
+
+\subsection{Toric Code Model}
+For a finite-temperature toric code model, the density matrix is~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2009, Iblisdir-Perez-Garcia-Aguado-Pachos_2010, Nussinov-Ortiz_2009, Castelnovo-Chamon_2007}
+\begin{align}\label{eq:TC-DM-finite-T}
+\rho 
+&= \frac{1}{Z}\exp\lr{\beta K_m\sum_{p}P_p + \beta K_e\sum_{s}S_s} \nonumber \\
+&= 
+\frac{1}{Z}
+\lr{\prod_p e^{\beta K_m P_p}}
+\lr{\prod_s e^{\beta K_e S_s}} \nonumber \\
+&=
+\frac{
+\cosh^{N_p}(\beta K_m)
+\cosh^{N_s}(\beta K_e)
+}
+{
+2^{N_p + N_s}
+\lrm{\cosh^{N_p}(\beta K_m) + \sinh^{N_p}(\beta K_m)} 
+\lrm{\cosh^{N_s}(\beta K_e) + \sinh^{N_s}(\beta K_e)} 
+} \nonumber \\
+&\quad\quad\quad \prod_p\lr{\mathds{1} + \tanh(\beta K_m)P_p}
+\prod_s\lr{\mathds{1} + \tanh(\beta K_e)S_s} \nonumber \\
+&= 
+\frac{1}
+{
+\lr{1 + \kappa_m^{N_p}} 
+\lr{1 + \kappa_e^{N_s}} 
+}
+\prod_p
+\lr{
+\frac{\mathds{1} + \kappa_m P_p}{2}
+}
+\prod_s
+\lr{
+\frac{\mathds{1} + \kappa_e S_s}{2}
+},
+\end{align}
+where $\kappa_m \equiv \tanh(\beta K_m)$ and $\kappa_e \equiv \tanh(\beta K_e)$, both satisfies $\lim_{\beta\to \infty} \kappa = 1$. Taking the low-temperature limit, we obtain the ground-state density matrix without the topological term,
+\begin{equation}
+    \lim_{\beta\to\infty}\rho = 
+    \frac{1}{4}\prod_p\lr{\frac{\mathds{1} + P_p}{2}}
+\prod_s\lr{\frac{\mathds{1} + S_s}{2}}
+\end{equation}
+The reduced density matrix of a simply-connected subregion $A$ reads~\cite{Castelnovo-Chamon_2007}
+\begin{align}\label{eq:TC-RDM-finite-T}
+\rho_A 
+&= 
+\Tr_{\overline{A}}\rho \nonumber\\
+&=
+\frac{1}
+{
+    2^{N_p + N_s}
+    \lr{1 + \kappa_m^{N_p}} 
+    \lr{1 + \kappa_e^{N_s}} 
+}
+\Tr_{\overline{A}}
+\lrm{
+    \lr{
+        \sum_{\mathcal{M}_p}\kappa_m^{\abs{\mathcal{M}_p}}
+        \prod_{p\in\mathcal{M}_p} P_p
+    }
+    \lr{
+        \sum_{\mathcal{M}_s}\kappa_s^{\abs{\mathcal{M}_s}}
+        \prod_{s\in\mathcal{M}_s} S_s
+    } 
+} \nonumber\\
+&= 
+\frac{
+    2^{N - N^A}
+}
+{
+    2^{N_p + N_s}
+    \lr{1 + \kappa_m^{N_p}} 
+    \lr{1 + \kappa_e^{N_s}} 
+}
+    \sum_{\mathcal{M}_p\subset A} 
+    \lr{
+        \kappa_m^{\abs{\mathcal{M}_p}} \prod_{p\in\mathcal{M}_p} P_p
+        +
+        \kappa_m^{\abs{\mathcal{M}_p} + N_p - N_p^A} \prod_{p\in\mathcal{M}_p} P_p \prod_{p\in A}P_p
+    }
+\nonumber \\
+&\hspace{7cm}
+        \sum_{\mathcal{M}_s\subset A} 
+        \lr{
+            \kappa_e^{\abs{\mathcal{M}_s}} \prod_{s\in\mathcal{M}_s} S_s
+            +
+            \kappa_e^{\abs{\mathcal{M}_s} + N_s - N_s^A} \prod_{s\in\mathcal{M}_s} S_s \prod_{s\in A}S_s
+        }
+         \nonumber\\
+&=
+\frac{
+    1
+}
+{
+    2^{N^A}
+} 
+    \sum_{\mathcal{M}_p \subset A} 
+    \lr{
+        \frac{ \kappa_m^{\abs{\mathcal{M}_p}} + \kappa_m^{N_p - \abs{\mathcal{M}_p}} }
+        {
+        1 + \kappa_m^{N_p}
+        }
+        \prod_{p\in\mathcal{M}_p}P_p
+    }
+        \sum_{\mathcal{M}_s \subset A} 
+        \lr{
+            \frac{ \kappa_e^{\abs{\mathcal{M}_s}} + \kappa_e^{N_s - \abs{\mathcal{M}_s}} }
+            {
+            1 + \kappa_e^{N_s}
+            }
+            \prod_{s\in\mathcal{M}_s}S_s
+        }
+\end{align}
+
+
+\alert{\textbf{\underline{Question:}} Where does the \textbf{topological projector} come from? Is it possible to get the topological projector from a thermal state by taking the low-temperature limit? It should be, because otherwise we can never reach the topological phase by lowering the temperature in practical experiments.}
+
+% We can apply the replica trick to compute the entropy of the reduced density matrix $\rho_A$, which now contains both thermal and entanglement entropy. First, the replica trick is based on the following formula  
+% \[
+% S_A = -\lim_{n\to 1} \pdif{n}\Tr_A\rho_A^n
+% \]
+% In the toric code model, the trace in the above formula can be computed analytically as follows
+% \begin{align*}
+%     \Tr_A\rho_A^n
+%     &=
+%     \frac{1}{2^{nN^A}}
+%     \sum_{\mathcal{M}_p \subset A} 
+%     \lr{
+%         \frac{ \kappa_m^{\abs{\mathcal{M}_p}} + \kappa_m^{N_p - \abs{\mathcal{M}_p}} }
+%         {
+%         1 + \kappa_m^{N_p}
+%         }
+%         \prod_{p\in\mathcal{M}_p}P_p
+%     }
+%         \sum_{\mathcal{M}_s \subset A} 
+%         \lr{
+%             \frac{ \kappa_e^{\abs{\mathcal{M}_s}} + \kappa_e^{N_s - \abs{\mathcal{M}_s}} }
+%             {
+%             1 + \kappa_e^{N_s}
+%             }
+%             \prod_{s\in\mathcal{M}_s}S_s
+%         }
+% \end{align*}
+
+% The $n=2$ R\'enyi entropy $R^{(2)}_A$ of a simply-connected subregion $A$ can be computed analytically in a straightforward way.
+% \begin{align*}
+%     R^{(2)}_A
+%     &=
+%     -\ln\lr{\Tr_A \rho_A^2}
+% \end{align*}
+
+Consider a subregion $A$ consisting of a single plaquette $p$. The corresponding reduced density matrix is
+\[
+\rho_A = \frac{1}{2^4} 
+\lr{
+\mathds{1}
++
+\frac{\kappa_m + \kappa^{N_p-1}}{1 + \kappa^{N_p}} P_p
+}
+\equiv
+\frac{1}{2^4}
+\lr{\mathds{1} + c P_p}
+\]
+
+There is another useful expression of the reduced density matrix that can facilitate the calculation of entropy~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2009, Iblisdir-Perez-Garcia-Aguado-Pachos_2010}. (Before Refs.~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2009, Iblisdir-Perez-Garcia-Aguado-Pachos_2010}, an earlier work by Castelnovo and Chamon has provided a detailed calculation of the entanglement entropy of the toric code model at a finite temperature~\cite{Castelnovo-Chamon_2007}.) A state vector of a toric code model can be expressed as $\ket{\bo{q},w}$, where $\bo{q} = \lr{\bo{q}_e,\bo{q}_m}$ is the configuration of the $e$ and $m$ excitations, and $w$ represents the topological sector in which the state lies. These vectors form a complete basis for representing the operators in the toric code model\footnote{One can analyze the dimension to confirm this claim. The number of distinct vectors $\ket{\bo{q},w}$ is
+\[
+2^{N_s-1} \times 2^{N_p-1} \times 4 = 2^{N},
+\]
+which is indeed equal to the Hilbert space dimension of the spin system. 
+}. For example, the Hamiltonian can be written as 
+\[
+H = \sum_{\bo{q},w} \lr{E_0 + 2K_e\abs{\bo{q}_e} + 2K_m\abs{\bo{q}_m}} \ket{\bo{q},w}\bra{\bo{q},w}.
+\]
+The above expression is diagonal since each basis vector $\ket{\bo{q},w}$ is an eigenvector of the Hamiltonian. Using the basis $\lrg{\ket{\bo{q},w}}$, the thermal state of the toric code model can also be written in a diagonal form
+\[
+\rho = \frac{1}{Z}\sum_{\bo{q},w}e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_e} + 2K_m\abs{\bo{q}_m}}}\ket{\bo{q},w}\bra{\bo{q},w}
+\]
+\alert{(Should we specify the topological sector?)} With the density matrix, the next task we would like to address is to obtain the reduced density matrix. To this end, we can alternatively treat the basis vectors as the final result of applying some unitary operators to the ground state to generate excitations.
+\[
+\ket{\bo{q},w} = \lr{\prod_{l\in\bo{q}_e}\sigma^z_l}\lr{\prod_{l\in\bo{q}_m}\sigma^x_l}\ket{0,w} \equiv U\lr{\bo{q}}\ket{0,w}
+\]
+The unitary operators represented in this form are well separated. 
+\[
+U(\bo{q}) = U_A(\bo{q}_A)U_{\overline{A}}(\bo{q}_{\overline{A}})
+\]
+Note that $\bo{q}_{\overline{A}}$ involves anyons right at the boundary $\de A$. In this way, the reduced density can be expressed as
+\begin{align*}
+    \rho_A
+    &=
+    \Tr_{\overline{A}}\rho \\
+    &=
+    \frac{1}{Z}\sum_{\bo{q},w} 
+    e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_e} + 2K_m\abs{\bo{q}_m}}}
+    U_A(\bo{q}_A)
+        \Tr_{\overline{A}} \lrm{
+        U_{\overline{A}}(\bo{q}_{\overline{A}}) \ket{0,w}\bra{0,w}
+        U_{\overline{A}}(\bo{q}_{\overline{A}})^\dagger}
+    U_A(\bo{q}_A)^\dagger \\
+    &=
+    \frac{1}{Z}\sum_{\bo{q},w} 
+    e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_e} + 2K_m\abs{\bo{q}_m}}}
+    U_A(\bo{q}_A)
+        \underbrace{\Tr_{\overline{A}} \lrm{ \ket{0,w}\bra{0,w}
+        }}_{= \rho^{(0)}_A(w)}
+    U_A(\bo{q}_A)^\dagger \\
+    &=
+    \frac{1}{Z}\sum_{\bo{q},w} 
+    e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_e} + 2K_m\abs{\bo{q}_m}}}
+    \tilde{\rho}^{(0)}_A(\bo{q}_A,w)
+\end{align*}
+In the derivation, $\rho^{(0)}_A(w)$ represents the reduced density matrix of the toric code ground state in the topological sector labeled by $w$, and $\tilde{\rho}^{(0)}_A(\bo{q}_A,w)$ represents the density matrix that has a spectrum identical to $\rho^{(0)}_A(w)$. Furthermore, because every $\tilde{\rho}^{(0)}_A(\bo{q}_A,w)$ lies in subspaces that are orthogonal to each other\footnote{This fact can be confirmed by observing that
+\[\tilde{\rho}^{(0)}_A(\bo{q}_A,w)\tilde{\rho}^{(0)}_A(\bo{q}'_A,w') 
+= 
+\Tr_{\overline{A}}
+\lrm{
+U_A(\bo{q}_A)
+    \ket{0,w}\bra{0,w}
+U_A(\bo{q}_A)^\dagger
+U_A(\bo{q}'_A)
+    \ket{0,w'}\bra{0,w'}
+U_A(\bo{q}'_A)^\dagger
+} = 0\]
+if $(\bo{q}_A,w)$ and $(\bo{q}'_A,w')$ are not identical.}, the summation is actually a direct sum.
+\begin{equation}\label{eq:RDM-TC-spec-exp}
+    \rho_A = 
+    \bigoplus_{\bo{q}_A,w}
+    p(\bo{q}_A)
+    \tilde{\rho}^{(0)}_A(\bo{q}_A,w)
+\end{equation}
+where the probability distribution $p(\bo{q}_A)$ is defined as
+\begin{equation}\label{eq:p}
+    p(\bo{q}_A)
+\equiv
+\frac{1}{Z} 
+    e^{-\beta \lr{E_0 + 2K_e\abs{\bo{q}_{Ae}} + 2K_m\abs{\bo{q}_{Am}}}}
+    \mathop{\sum_{\bo{q}_{\overline{A}}}}_{ \abs{\bo{q}_{\overline{A}}} + \abs{\bo{q}_{A}} \in \text{even}}
+    e^{-2\beta\lr{K_e\abs{\bo{q}_{\overline{A}e}} + K_m\abs{\bo{q}_{\overline{A}m}}}}
+\end{equation}
+With this expression, the von Neumann entropy can be calculated
+\[
+S_A = -\Tr_A\rho_A\ln\rho_A = -4\sum_{\bo{q}_A}p(\bo{q}_A)\ln p(\bo{q}_A) + \underbrace{\Tr_A\rho^{(0)}_A\ln\rho^{(0)}_A}_{\lr{\abs{\de A} - 1}\ln 2}
+\]
+
+\subsection{Extremely Anisotropic Kitaev Model}
+A similar technique can be applied to the Kitaev model in the toric code limit. In the toric code limit, the effective Hamiltonian in the low-energy sector can be written as (up to the fourth order)~\cite{Kitaev_2006}
+\begin{equation}\label{eq:eff-model}
+    H_K \approx - J_z \sum_{\anglelr{ij} \in Z} \sigma^z_i\sigma^z_j
+-
+J_{\mrm{eff}} \sum_{p} Q_p
+\end{equation}
+where $Q_p$ satisfies $[Q_p,Q_{p'}]=0$ and $[Q_p, \sigma^z_i\sigma^z_j]=0$. The low-energy effective coupling constant is $J_{\mrm{eff}} = \frac{J_x^2 J_y^2}{16\abs{J_z}^3}$. If we adopt the convention used in Ref.~\cite{Nasu-Udagawa-Motome_2015}, in which the coupling constant is parameterized by $\alpha$ in the way\footnote{in this way the three coupling constants satisfy $J_x + J_y + J_z = 1$} that $J_z = 1 - \frac{2}{3}\alpha$ and $J_x = J_y = \frac{1}{3}\alpha$, then the Hamiltonian can be written as
+\begin{equation}\label{eq:eff-model-alpha}
+    H_K \approx - \lr{1 - \frac{2}{3}\alpha} \sum_{\anglelr{ij} \in Z} \sigma^z_i\sigma^z_j
+-
+\frac{\alpha^4}{48\lr{3-2\alpha}^3} \sum_{p} Q_p
+\end{equation}
+
+Because the Hamiltonian is now frustration-free and each component squares to one, the corresponding Gibbs state can be separated straightforwardly as in the toric code model. First, the partition function is
+\begin{align}
+    Z 
+    &= 
+    \Tr
+    \lrm{
+    \lr{\prod_{\anglelr{ij}\in Z} e^{\beta J_z \sigma^z_i\sigma^z_j}}
+    \lr{\prod_p e^{\beta J_{\mrm{eff}} Q_p}} 
+    } \nonumber \\
+    &= 
+    \cosh^{N_d/2}(\beta J_z )
+    \cosh^{N_p/2}(\beta J_{\mrm{eff}})
+    \Tr\lrm{
+    \prod_{\anglelr{ij}\in Z} \lr{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}
+    \prod_{p} \lr{\mathds{1} + \kappa_J Q_p} 
+    } \nonumber \\
+    &=
+    \cosh^{N_d/2}(\beta J_z )
+    \cosh^{N_p/2}(\beta J_{\mrm{eff}})
+    \lr{
+    1 + \kappa^{N_d}\kappa_J^{N_p/2} + \kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
+    }
+    \Tr\mathds{1} \nonumber \\
+    &=
+    2^N
+    \frac
+    {1 + 2\kappa^{N_d}\kappa_J^{N_p/2} +  \kappa_J^{N_p}}
+    {\lr{1 - \kappa^2}^{N_d/2} \lr{1 - \kappa_J^2}^{N_p/2}}
+\end{align}
+where the shorthand notations are $\kappa \equiv \tanh(\beta J_z )$ and $\kappa_J \equiv \tanh(\beta J_{\mrm{eff}})$. In the derivation, we have used the properties $\prod_{p\in\mathfrak{P}} Q_p = \prod_{\anglelr{ij}\in Z}\sigma^z_i\sigma^z_j$ and $\prod_{p}Q_p = \mathds{1}$. The density matrix is therefore
+\begin{align}\label{eq:kitaev-DM-finite-T}
+    \rho 
+    &= 
+    \frac{1}{Z} \lr{\prod_{\anglelr{ij}\in Z} e^{\beta J_z \sigma^z_i\sigma^z_j}}
+    \lr{\prod_p e^{\beta J_{\mrm{eff}} Q_p}} \nonumber \\
+    &=
+    \frac{1}{1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}}
+    \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p}\lr{\frac{\mathds{1} + \kappa_J Q_p}{2}} \nonumber\\
+    &\equiv
+    D(\beta)
+    \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p}\lr{\frac{\mathds{1} + \kappa_J Q_p}{2}},
+\end{align}
+where we have defined a shorthand notation for the temperature-dependent prefactor $D(\beta)\equiv \lr{1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}}^{-1}$. Taking the low-temperature limit, we obtain
+\[
+\lim_{\beta\to\infty}\rho
+=
+\frac{1}{4}\prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p}\lr{\frac{\mathds{1} + Q_p}{2}} 
+=
+\frac{1}{4}\prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p}\lr{\frac{\mathds{1} + W_p}{2}} 
+\]
+From the second-to-the last term to the last term, we have used the fact that the product can be expanded, and then every $\sigma^z_i\sigma^z_j$ is absorbed into the dimer projector to transform $Q_p$ to $W_p$. However, this is valid only when $\beta = \infty$, so that the term for the $z$-dimers is a projector.
+\[
+\ln Z = N\ln 2
+    +
+    \ln\lr{
+    1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
+    }
+    -
+    \frac{N_d}{2} \ln\lr{1 - \kappa^2}
+    -
+    \frac{N_p}{2}
+    \ln\lr{1 - \kappa_J^2}
+\]
+
+\[
+\pdiff{\kappa}{\beta} = J_z \lr{1 - \kappa^2} \quad,\quad \pdiff{\kappa_J}{\beta} = J_{\mrm{eff}}\lr{1 - \kappa_J^2}
+\]
+
+\[
+\pdif{\beta}\ln Z 
+= 
+\kappa_J^{N_p/2} 
+\frac
+{
+    2N_d\kappa^{N_d} J_z \lr{\kappa^{-1} - \kappa}
+    +
+    N_p J_{\mrm{eff}}
+    \lr{
+    \kappa^{N_d } + \kappa_J^{N_p/2}
+    }
+    \lr{\kappa_J^{-1} - \kappa_J}
+}
+{
+    1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
+} 
++
+N_d J_z \kappa
++
+N_pJ_{\mrm{eff}}\kappa_J
+\]
+Substituting the above identities into the definition of the thermal entropy
+\[
+S = -\Tr \rho\ln\rho = \ln Z - \beta\pdif{\beta}\ln Z 
+\]
+gives an analytical expression for thermal entropy\footnote{For numerical efficiency, we have to use the following property
+\[
+\lim_{\beta\to\infty}\lrm{ -\frac{1}{2}\ln\lr{1 - \kappa^2} - \beta J_z \kappa} = -\lim_{\beta\to\infty}\ln\lr{\frac{2e^{\beta  J_z \kappa}}{e^{\beta J_z } + e^{-\beta J_z }}} = -\ln 2
+\]
+
+\[
+\lim_{\beta\to\infty} S = \ln 4
+\]
+}, which is plotted in Fig.~\ref{fig:entropy-sep}. The result manifests a two-stage trend, which seems to be a universal feature of toric-code-like models (See Fig.1 of Ref.~\cite{Castelnovo-Chamon_2007}). Suppose the system size is large enough to take the thermodynamic limit. Due to property $\abs{\kappa},\abs{\kappa_J}<1$, we have
+\[
+\left\{
+\begin{aligned}
+    & \lim_{N\to\infty} \frac{\ln Z}{N} = \ln2 - \frac{1}{4}\ln\lr{1 - \kappa^2} - \frac{1}{4}\ln\lr{1 - \kappa_J^2} \\
+    & \lim_{N\to\infty}\frac{1}{N}\pdiff{\ln Z}{\beta} =  \frac{1}{2}J_z\kappa + \frac{1}{2}J_{\mrm{eff}}\kappa_J
+\end{aligned}
+\right.
+\]
+With these results, we obtain the entropy per spin in the thermodynamic limit as a function of temperature
+\begin{align}
+    \mathcal{S}(\beta) &\equiv \lim_{N\to\infty}\frac{S(N,\beta)}{N} \nonumber \\
+    &= 
+    \ln2 + \frac{1}{2}\ln\cosh(\beta J_z)  + \frac{1}{2}\ln\cosh(\beta J_{\mrm{eff}})
+    -
+    \frac{1}{2}\beta J_z\tanh(\beta J_z) - \frac{1}{2}\beta J_{\mrm{eff}}\tanh(\beta J_{\mrm{eff}})
+\end{align}
+We can further define a probability function $p(x) \equiv \frac{1}{e^{2x} + 1}$, and the substitution of it into the Shannon entropy function $H(p) \equiv -p\ln p - (1-p)\ln(1-p)$ results in a function that takes the form of a part of the above equation,
+\[
+H\lr{p(\beta J)} = \ln 2 + \ln\cosh(\beta J) - \beta J \tanh(\beta J)
+\]
+Plugging this expression into the above formula, we obtain the following equation
+\begin{equation}\label{eq:physical-kitaev-therm-entropy}
+    \mathcal{S}(\beta) = \frac{1}{2} H\lr{\frac{1}{e^{2\beta J_z} + 1}} 
+    + 
+    \frac{1}{2} H\lr{\frac{1}{e^{2\beta J_{\mrm{eff}}} + 1}} 
+\end{equation}
+This form is not a coincidence. The physical meaning of $2J$ appearing in the exponent of each Boltzmann factor should be referred to as the energy it costs to create an excitation; $2J_z$ is the energy required to break a $z$-dimer, while $2J_{\mrm{eff}}$ is the energy of an anyon. The prefactor $1/2$ comes from the fact that the constituents of the model are spins, but the true elementary components that describe the physics in the toric code limit are the $z$-dimers, and the number of them is half of the spins. Regarding the form of the distribution, because both dimers and anyons are $\mathbb{Z}_2$ objects, two excitations cannot sit in the same position. Therefore, the statistics governing the behavior of the entropy resemble the Fermi-Dirac distribution, although they are not fermions. 
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figures/Cv-eps-converted-to.pdf}
+    \caption{Taken from Ref.~\cite{Nasu-Udagawa-Motome_2015}. According to the right-most figure, a sharp plateau appears in a specific temperature range when the system is in a \textbf{gapped phase}. The $\alpha$ is defined as a parameter that determines the ratio of the $J_x$ and $J_y$ couplings to the $J_z$. $J_x/J_z = J_y/J_z = \frac{\alpha}{3 - 2\alpha}$. By definition, the ratio of the exchange couplings is $J_x/J_z = J_y/J_z = 0.25$ if $\alpha = 0.5$, which is the situation of the right-most panel. }
+    \label{fig:Cv}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.24\linewidth]{figures/frac-sep-fig/alpha1.000_N1.00e+10.pdf}
+    \includegraphics[width=0.24\linewidth]{figures/frac-sep-fig/alpha0.800_N1.00e+10.pdf}
+    \includegraphics[width=0.24\linewidth]{figures/frac-sep-fig/alpha0.750_N1.00e+10.pdf}
+    \includegraphics[width=0.24\linewidth]{figures/frac-sep-fig/alpha0.500_N1.00e+10.pdf}
+    \caption{The trend of thermal entropy per spin with temperature, calculated by definition $S = \ln Z - \beta\pdif{\beta}\ln Z$ directly. The system is the Kitaev model in the toric code limit. The size of the system is fixed to be $N = 10^{10}$. The \textit{melting point} of the free-spinon phase does not depend on the value of $\alpha$. On the other hand, the \textit{melting point} of the static-flux phase changes significantly when we vary $\alpha$. The curve of the expectation value of the $\mathbb{Z}_2$ flux is evaluated using Eq.~\eqref{eq:finite-T-flux}, and the spin correlation function is given by Eq.~\eqref{eq:finite-T-Kitaev-ss}. In comparison with the results of the Monte Carlo simulation obtained in Ref.~\cite{Nasu-Udagawa-Motome_2015}, i.e., the data shown in Fig.~\ref{fig:Cv}, we surprisingly found that the analytical calculation based on the density matrix in the toric-code limit fits the simulation quantitatively well even in the isotropic limit $\alpha = 1$.}
+    \label{fig:entropy-sep}
+\end{figure}
+
+We can also compute the expectation of the $\mathbb{Z}_2$ flux to see if the first cliff implies the melting of the static-flux phase. According to the density matrix Eq.~\eqref{eq:kitaev-DM-finite-T}, the expectation value can be calculated as follows
+\begin{align}\label{eq:finite-T-flux}
+    \anglelr{W_p} 
+    &= 
+    \Tr\lr{\rho W_p} \nonumber \\
+    &= 
+    \underbrace{
+    \frac{1}{1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}}
+    }_{\equiv C}
+    \Tr\lrm{
+        W_p
+        \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}{2}}
+        \prod_{q}\lr{\frac{\mathds{1} + \kappa_J Q_q}{2}} 
+    } \nonumber \\
+    &=
+    \frac{C}{2^{N_d + N_p}}
+    \Tr\lrm{
+    Q_p 
+    \lr{\sigma^z_{l_1}\sigma^z_{l_2}}
+    \lr{\sigma^z_{r_1}\sigma^z_{r_2}}
+        \prod_{\anglelr{ij} \in Z} \lr{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}
+        \prod_{q}\lr{\mathds{1} + \kappa_J Q_q} 
+    } \nonumber \\
+    &= 
+    \frac{
+        \kappa^2 (\kappa_J + \kappa_J^{N_p - 1}) 
+        + 
+        2 \kappa^{N_d-2} \kappa_J^{N_p/2 - 1}
+    }
+    {
+        1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
+    }
+\end{align}
+Because $\abs{\kappa},\abs{\kappa_J} < 1$, taking the thermal dynamic limit of \eqref{eq:finite-T-flux} gives
+\begin{equation}\label{eq:finite-T-flux-therm-limit}
+    \lim_{N\to\infty}\anglelr{W_p} 
+    =
+    \lim_{N\to\infty}
+    \frac{
+        \kappa^2 (\kappa_J + \kappa_J^{N_p - 1}) 
+        + 
+        2 \kappa^{N_d-2} \kappa_J^{N_p/2 - 1}
+    }
+    {
+        1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
+    }
+    =
+    \kappa^2 \kappa_J
+\end{equation}
+
+The spin correlation of two spins in one $z$-dimer can also be evaluated similarly,
+\begin{align}\label{eq:finite-T-Kitaev-ss}
+    \anglelr{\sigma^z_1 \sigma^z_2} 
+    &=
+    \Tr\lr{\rho \sigma^z_1\sigma^z_2} \nonumber \\
+    &= 
+    \frac{C}{2^{N_d + N_p}}
+    \Tr\lrm{
+    \sigma^z_1\sigma^z_2
+        \prod_{\anglelr{ij} \in Z} \lr{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}
+        \prod_{q}\lr{\mathds{1} + \kappa_J Q_q} 
+    }  \nonumber \\
+    &=
+    \frac{
+        \kappa (1 + \kappa_J^{N_p}) + 2\kappa^{N_d-1}\kappa_J^{N_p/2} 
+    }
+    {
+        1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
+    }
+\end{align}
+Similarly, taking the thermodynamic limit gives
+\begin{equation}
+    \lim_{N\to\infty} \anglelr{\sigma^z_1 \sigma^z_2} 
+    =
+    \lim_{N\to\infty}
+    \frac{
+        \kappa (1 + \kappa_J^{N_p}) + 2\kappa^{N_d-1}\kappa_J^{N_p/2} 
+    }
+    {
+        1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
+    }
+    =
+    \kappa
+\end{equation}
+
+\alert{How about longer Wilson loops?} In lattice gauge theory, the Wilson loop serves as an order parameter for diagnosing deconfinement~\cite{Wegner_1971, Wilson_1974, Kogut-Susskind_1975, Kogut_1979, Gregor-Huse-Moessner-Sondhi_2011}.  
+\[
+\Anglelr{\exp\lr{\oint_{\de\Gamma}A}}
+\sim
+\left\{
+\begin{array}{lcl}
+      e^{-a\abs{\de\Gamma}} & ; & \text{Perimeter law (Deconfined)} \\
+      e^{-b\abs{\Gamma}} & ; & \text{Area law (Confined)}
+\end{array}
+\right.
+\]
+\begin{align*}
+    \Anglelr{\exp\lr{\oint_{\de\Gamma}A}} &=
+    \Anglelr{\prod_{p\in\Gamma}W_p} \\
+    &= 
+    \Tr\lrm{
+    \rho 
+    \lr{\prod_{l\in \de\Gamma_l} \sigma^z_{l_1}\sigma^z_{l_2}}
+    \lr{\prod_{p\in\Gamma}Q_p}
+    } \\
+    &= 
+    \frac{C}{2^{N_d+N_p}}
+    \Tr\lrm{
+    \lr{\prod_{l\in \de\Gamma_l} \sigma^z_{l_1}\sigma^z_{l_2}}
+    \lr{\prod_{r\in \de\Gamma_r} \sigma^z_{r_1}\sigma^z_{r_2}}
+    \lr{\prod_{p\in\Gamma}Q_p}
+        \prod_{\anglelr{ij} \in Z} \lr{\mathds{1} + \kappa \sigma^z_i\sigma^z_j}
+        \prod_{q}\lr{\mathds{1} + \kappa_J Q_q} 
+    } \\
+    &=
+    \frac{
+        \kappa^{\abs{\de\Gamma_l}+\abs{\de\Gamma_r}} 
+        \lr{\kappa_J^{\abs{\Gamma}} + \kappa_J^{N_p - \abs{\Gamma}}}
+        +
+        2 \kappa^{N_d - \abs{\de\Gamma_l} - \abs{\de\Gamma_r}} \kappa_J^{N_p/2 - \abs{\Gamma}}
+    }
+    {
+        1 + 2\kappa^{N_d}\kappa_J^{N_p/2} + \kappa_J^{N_p}
+    }
+\end{align*}
+$\de\Gamma_l$ and $\de\Gamma_r$ stand for the left and right edges\footnote{See Fig.~\ref{fig:lattice}(a). The upper left edge of the shaded area is an example of $\de\Gamma_l$.}, respectively, of the loop $\de\Gamma$, which consists of $z$-dimers. $\Gamma$ is the area enclosed by the loop $\de\Gamma$. Here we choose a \textit{square} region $\Gamma$ to discuss the expectation value of the Wilson loop. Again, taking the thermodynamic limit, we obtain
+\begin{equation}\label{eq:wilson-therm-limit}
+    \lim_{N\to\infty} \Anglelr{\exp\lr{\oint_{\de\Gamma}A}}
+    =
+    \kappa^{\abs{\de\Gamma_l} + \abs{\de\Gamma_r}} \kappa_J^{\abs{\Gamma}}.
+\end{equation}
+Eq.~\eqref{eq:wilson-therm-limit} shows that $\kappa = \tanh(\beta J_z)$ scales with a perimeter law, while $\kappa_J = \tanh(\beta J_{\mrm{eff}})$ scales with an area law. In the toric code limit. Once the temperature exceeds the transition point of $\kappa_J$, which is smaller than that of $\kappa$, the Wilson loop will scale with an area law.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.6\linewidth]{figures/frac-sep-fig/wilson_alpha0.500_N1.00e+10.pdf}
+    \caption{The expectation values of the Wilson loop as a function of perimeter at different values of temperature near the first transition point, which is the \textit{melting point} of the static-flux phase. The fitting result indicates that the scaling obeys the \textbf{area law}, implying that the state enters a \textit{confined phase} near the first transition point.}
+    \label{fig:wilson}
+\end{figure}
+Fig.~\ref{fig:wilson} shows that the scaling of the Wilson loop obeys the \textbf{area law} near and above the transition temperature, implying confinement when the static-flux phase is destroyed. 
+
+Here, we try to use the method proposed in Ref.~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2009, Iblisdir-Perez-Garcia-Aguado-Pachos_2010, Castelnovo-Chamon_2007} to discuss the topological entanglement entropy as a function of the temperature.
+\begin{align*}
+    \varsigma^\mu_{l} \rho_0 \varsigma^\mu_{l} 
+    &\propto 
+    \varsigma^\mu 
+    \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p}\lr{\frac{\mathds{1} + W_p}{2}} \varsigma^\mu \\
+    &=
+    D(\beta)
+    \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p\notin \mathcal{N}_{TC}^\mu(l)}\lr{\frac{\mathds{1} +  W_p}{2}}
+    \prod_{p\in \mathcal{N}_{TC}^\mu(l)}\lr{\frac{\mathds{1} -  W_p}{2}}
+\end{align*}
+where $\rho_0$ denotes the density matrix of the ground state, and $\mu = x,z$. In the toric code limit, we can define a set of extended Pauli operators~\cite{Vidal-Schmidt-Dusuel_2008} as follows,
+\begin{equation}\label{ExtendedPauliOperators.e}
+\begin{aligned}
+& \varsigma^{(1)x} \equiv \sigma_A^x\otimes \sigma_B^x \\
+& \varsigma^{(2)x} \equiv -\sigma_A^y\otimes \sigma_B^y
+\end{aligned} \;\;,\;\; \begin{aligned}
+& \varsigma^{(1)y} \equiv \sigma_A^x\otimes \sigma_B^y \\
+& \varsigma^{(2)y} \equiv \sigma_A^y\otimes \sigma_B^x
+\end{aligned} \;\;,\;\; \begin{aligned}
+& \varsigma^{(1)z} \equiv \mathds{1}_A\otimes \sigma_B^z \\
+& \varsigma^{(2)z} \equiv \sigma_A^z\otimes \mathds{1}_B
+\end{aligned} \;\;,\;\; \begin{aligned}
+& \mathds{1}^{(1)} \equiv \mathds{1}_A\otimes \mathds{1}_B \\
+& \mathds{1}^{(2)} \equiv \sigma_A^z\otimes \sigma_B^z
+\end{aligned}
+\end{equation}
+$W_p = \varsigma^{(2)y}_{l}\varsigma^{(1)y}_{r}\varsigma^{(1)z}_u\varsigma^{(2)z}_d$ and $\sigma^z_1\sigma^z_2 = \mathds{1}^{(2)}$. Because $\varsigma^\mu$ is unitary, the operator $\varsigma^\mu \rho_0 \varsigma^\mu$ is still a pure state. $\varsigma$ operators represent a closed algebra, and we cannot obtain a single Pauli spin by combining the $\varsigma$ operators. In contrast, $\varsigma$ can be composed by assembling $\sigma$'s. For this reason, we will only consider $\sigma$ to avoid overcounting.
+
+\begin{align*}
+    \sigma^\mu_{l} \rho_0 \sigma^\mu_{l} 
+    &\propto 
+    D(\beta)\sigma^\mu 
+    \prod_{\anglelr{ij} \in Z} \lr{\frac{\mathds{1} + \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p}\lr{\frac{\mathds{1} + W_p}{2}} \sigma^\mu \\
+    &=
+    D(\beta)
+    \lr{\frac{\mathds{1} - \sigma^z_{l_1}\sigma^z_{l_2}}{2}}
+    \prod_{\anglelr{ij} \neq l} \lr{\frac{\mathds{1} + \sigma^z_i\sigma^z_j}{2}}
+    \prod_{p\notin \mathcal{N}_K^\mu(l)}\lr{\frac{\mathds{1} + W_p}{2}}
+    \prod_{p\in \mathcal{N}_K^\mu(l)}\lr{\frac{\mathds{1} -  W_p}{2}}
+\end{align*}
+where $\mu = x,y$. Note that $\sigma^z = \varsigma^z$. A single Pauli $\sigma^\mu$ breaks a $z$-dimer and creates one $e$-particle and one $m$-particle at the same time if $\mu\neq z$. The density matrix after the above transformation still commutes with the low-energy effective Hamiltonian of the Kitaev model in the toric code limit since it commutes with both $\sigma^z_1\sigma^z_2$ and $W_p$, rendering the dimers and $\mathbb{Z}_2$ fluxes good quantum numbers as usual. Therefore, $\varsigma^\mu\ket{0,w}$ and $\sigma^\mu\ket{0,w}$ are still eigenvectors of the Hamiltonian. They are referred to as excited states with broken dimers and flipped $\mathbb{Z}_2$ fluxes as their excitations. The analysis of dimension implies that the states created by applying Pauli spins to the ground state form a complete basis because states with different configurations of broken $z$-dimers and $e,m$-particles are linearly independent and orthogonal to each other.
+\[
+\lr{\underbrace{2^{N_d-1} \times 2^{N_p-2}}_{\text{odd}} + \underbrace{2^{N_d-1} \times 2^{N_p-2}}_{\text{even}}} \times 4 = 2^N
+\]
+The first term is the number of ways to create an odd number of broken $z$-dimers and an odd number of $e$-particles and $m$-particles. It is topologically forbidden to create an even number of broken $z$-dimers and an odd number of $e$-particles and $m$-particles simultaneously, and vice versa. In other words, if the configuration of the broken $z$-dimers and $e$ and $m$ particles is denoted by $\bo{q} = \lr{\bo{q}_d, \bo{q}_e,\bo{q}_m} \equiv \lr{\bo{q}_d, \bo{q}_p}$, then conditions (i) $\lr{\abs{\bo{q}_d} + \abs{\bo{q}_e}} \in \text{even}$ and (ii) $\lr{\abs{\bo{q}_d} + \abs{\bo{q}_m}} \in \text{even}$ are required. Therefore, the reduced density matrix of the Kitaev model in the toric code limit at a finite temperature should take the same form as Eq.~\eqref{eq:RDM-TC-spec-exp}.
+\begin{equation}\label{eq:RDM-kitaev-spec-exp}
+    \rho_A = 
+    \bigoplus_{\bo{q}_A,w}
+    p(\bo{q}_A)
+    \tilde{\rho}^{(0)}_A(\bo{q}_A,w)
+\end{equation}
+where the probability distribution $p(\bo{q}_A)$ is defined as
+\begin{equation}\label{eq:kitaev-p}
+    p(\bo{q}_A)
+\equiv
+\frac{1}{Z} 
+    e^{-\beta \lr{E_0 + 2J_z\abs{\bo{q}_{Ad}} + 2J_{\mrm{eff}}\abs{\bo{q}_{Ap}}}}
+    \sum'_{\bo{q}_{\overline{A}}}
+    e^{-2\beta\lr{J_z \abs{\bo{q}_{\overline{A}d}} + J_{\mrm{eff}}\abs{\bo{q}_{\overline{A}p}}}},
+\end{equation}
+where the prime symbol on top of the summation indicates summing over configurations that satisfy the conditions. In the following, we calculate the value of $p(\bo{q}_A)$ in different situations.
+\begin{enumerate}
+    %\item[(i)] \textbf{$\abs{\bo{q}_{Ad}}\in \text{even}$ and $\abs{\bo{q}_{Ap}}\in \text{even}$:}
+    \item[(i)] \textbf{$\abs{\bo{q}_{Ad}}\in \text{even}$, $\abs{\bo{q}_{Ae}}\in \text{even}$, and $\abs{\bo{q}_{Am}}\in \text{even}$:}
+
+        Define $\gamma_z \equiv e^{-2\beta J_z}$ and $\gamma_{p} \equiv e^{-2\beta J_{\mrm{eff}}}$
+
+        \begin{align*}
+            \sum'_{\bo{q}_{\overline{A}}}
+            e^{-2\beta\lr{J_z \abs{\bo{q}_{\overline{A}d}} + J_{\mrm{eff}}\abs{\bo{q}_{\overline{A}p}}}}
+            &= \sum'_{\bo{q}_{\overline{A}}} \gamma_d^{\abs{\bo{q}_{\overline{A}d}}} \gamma_p^{\abs{\bo{q}_{\overline{A}p}}} \\
+            &=
+            \lr{
+            \sum_{\bo{q}_{\overline{A}d} \in \text{even}} \gamma_d^{\abs{\bo{q}_{\overline{A}d}}}
+            \sum_{\bo{q}_{\overline{A}e}\in \text{even}}
+            \gamma_p^{\abs{\bo{q}_{\overline{A}e}}}
+            \sum_{\bo{q}_{\overline{A}m}\in \text{even}}
+            \gamma_p^{\abs{\bo{q}_{\overline{A}m}}} 
+            }   \\
+                & \hspace{1cm} +
+                \lr{ \sum_{\bo{q}_{\overline{A}d} \in \text{odd}} \gamma_d^{\abs{\bo{q}_{\overline{A}d}}}
+                \sum_{\bo{q}_{\overline{A}e}\in \text{odd}}
+                \gamma_p^{\abs{\bo{q}_{\overline{A}e}}}
+                \sum_{\bo{q}_{\overline{A}m}\in \text{odd}}
+                \gamma_p^{\abs{\bo{q}_{\overline{A}m}}} 
+                } 
+        \end{align*}
+
+        The above series have closed forms according to some useful identities used in Ref.~\cite{Iblisdir-Perez-Garcia-Aguado-Pachos_2010}
+        \begin{equation}\label{eq:sum-f-def}
+            \sum_{\bo{q}_{\overline{A}d} \in \binom{\text{even}}{\text{odd}} } \gamma_d^{\abs{\bo{q}_{\overline{A}d}}}
+            =
+            \sum_{k\in \binom{\text{even}}{\text{odd}} }^{N_d} \binom{N_d}{k} \gamma_d^{k}
+            =
+            \frac{(1+\gamma_d)^{N_d} \pm (1-\gamma_d)^{N_d}}{2}
+            \equiv
+            f_{\pm}(N_d, \gamma_d)
+        \end{equation}
+
+        \[
+        \left\{
+        \begin{aligned}
+            & \sum_{k=0}^{N} \binom{N}{k}x^k = (1 + x)^N \\
+            & \sum_{k \in \binom{\text{even}}{\text{odd}}}^{N}\binom{N}{k}x^k = \frac{1}{2}\sum_{k=0}^{N}\binom{N}{k}\lr{x^k \pm (-x)^k} = \frac{(1+x)^N \pm (1-x)^N}{2}  \equiv f_{\pm}(N,x)
+        \end{aligned}
+        \right.
+        \]
+        Together, we obtain
+        \[
+        \sum'_{\bo{q}_{\overline{A}}}
+            e^{-2\beta\lr{J_z \abs{\bo{q}_{\overline{A}d}} + J_{\mrm{eff}}\abs{\bo{q}_{\overline{A}p}}}}
+        =
+        f_+(N_d,\gamma_d)\lr{f_+(N_p,\gamma_p)}^2 + f_-(N_d,\gamma_d)\lr{f_-(N_p,\gamma_p)}^2
+        \]
+
+    \item[(ii)] \textbf{General Cases:}
+
+        \begin{align*}
+            \sum'_{\bo{q}_{\overline{A}}}
+                e^{-2\beta\lr{J_z \abs{\bo{q}_{\overline{A}d}} + J_{\mrm{eff}}\abs{\bo{q}_{\overline{A}p}}}}
+            =
+            &f_+(N_d,\gamma_d)f_{s_1}(N_p,\gamma_p)f_{s_2}(N_p,\gamma_p) \\
+            & \quad + 
+            f_-(N_d,\gamma_d)f_{s_3}(N_p,\gamma_p)f_{s_4}(N_p,\gamma_p)
+        \end{align*}
+
+        \begin{table}[h]
+            \centering
+            \begin{tabular}{ccc|cccc}
+            \hline
+            \hline
+                $\abs{\bo{q}_{Ad}}$ & $\abs{\bo{q}_{Ae}}$ & $\abs{\bo{q}_{Am}}$ & $s_1$ & $s_2$ & $s_3$ & $s_3$\\
+            \hline
+                \e & \e & \e & \p & \p & \m & \m \\
+                \e & \e & \od & \p & \m & \m & \p \\
+                \e & \od & \e & \m & \p & \p & \m \\
+                \e & \od & \od & \m & \m & \p & \p \\
+                \od & \e & \e & \m & \m & \p & \p \\
+                \od & \e & \od & \m & \p & \p & \m \\
+                \od & \od & \e & \p & \m & \m & \p \\
+                \od & \od & \od & \p & \p & \m & \m \\
+            \hline
+            \hline
+            \end{tabular}
+            \caption{Dependence of the types of functions on the configuration $\bo{q}_A$.}
+            \label{tab:sign-table}
+        \end{table}
+\end{enumerate}
+
+\textit{Topological quantum mutual information} is defined as follows
+\[
+I_{\mrm{topo}} \equiv I_A + I_B + I_C - I_{AB} - I_{BC} - I_{CA} + I_{ABC}
+\]
+where $I_{R}$ is the quantum mutual information between the subregion $R$ and its environment $\overline{R}$:
+\[
+I_R \equiv S_R + S_{\overline{R}} - S_{\mrm{thermal}}
+\]
+where $S_{\mrm{thermal}}$ is the thermal entropy of the entire system. If the density matrix is a pure state, then the value of $I_{\mrm{topo}}$ is twice the topological entanglement entropy $S_{\mrm{topo}}$ defined in Refs.~\cite{Kitaev-Preskill_2006, Levin-Wen_2006}.
+
