@@ -1,0 +1,1187 @@
+\section{Genuine Multipartite Negativity as an Entanglement Monotone}
+
+
+\begin{definition}[Separability~\cite{Guhne-Toth_2009}]\label{def:sep}
+    A state $\varrho$ is called \textbf{\textit{separable}} if there exists a bipartition of the Hilbert space $\mathcal{H} = \mathcal{H}_A\otimes\mathcal{H}_{\overline{A}}$ such that
+    \begin{equation}\label{eq:sep-def}
+        \varrho^{\mrm{sep}}_{A|\overline{A}} = \sum_{n} p_n \rho^{(A)}_n
+        \otimes \rho^{(\overline{A})}_n
+    \end{equation}
+    where each component $\rho^{(A/\overline{A})}_n$ is a density matrix acting on the subspace $\mathcal{H}_A$ and $\mathcal{H}_{\overline{A}}$. Weights $p_n$ are convex, satisfying $0\leq p_n\leq 1\forall n$ and $\sum_{n}p_n = 1$. In other words, $\lrg{p_n}$ is a \textit{probability distribution}. A state that is separable with respect to a bipartition $A|\overline{A}$ is denoted by $\bog{\varrho^{\mrm{sep}}_{A|\overline{A}}}$. Such a state is often referred to as a \textit{classically correlated} state. 
+\end{definition}
+The fact that two physical observables supported on $A$ and $\overline{A}$, respectively, are \textit{classically correlated} if the state is separable with respect to $A|\overline{A}$ can be understood from computing their correlation function. Suppose that the density matrix takes the form of Eq.~\eqref{eq:sep-def}, then the correlation of two operators $\mathcal{O}_A$ and $\mathcal{O}_{\overline{A}}$ is 
+\[
+\anglelr{\mathcal{O}_A\mathcal{O}_{\overline{A}}} = \sum_{n} p_n \Tr_{A}\lr{\rho^{(A)}_n\mathcal{O}_A} \Tr_{\overline{A}}\lr{\rho^{(\overline{A})}_n\mathcal{O}_{\overline{A}}} = \sum_{n} p_n \anglelr{\mathcal{O}_A}_n \anglelr{\mathcal{O}_{\overline{A}}}_n.
+\]
+This result implies that the observables can be measured locally in two spatially separated regions, respectively. After that, the correlation can be computed using classical probability theory with the given probability distribution $\lrg{p_n}$, rendering the result no different from a classical theory with hidden variables.
+
+% Here, I adopt the definition used in Ref.~\cite{Guhne-Toth_2009}. The components $\rho^{(A/\overline{A})}_n$ may or may not be pure states. In this regard, this definition is different from that used in Ref.~\cite{Jungnitsch-Moroder-Guhne_2011} and Ref.~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026}, where the definition of separability requires those components to be pure. Later, in Lemma~\ref{lemma:sep-zero-neg}, we will see that \textbf{the separable states given by Eq.~\eqref{eq:sep-def} are states that have zero negativity.}
+
+Notice that the form~\eqref{eq:sep-def} in Def.~\ref{def:sep} is equivalent to the following expression
+\begin{equation}\label{eq:sep-def-pure}
+    \varrho^{\mrm{sep}}_{A|\overline{A}} = \sum_{n} p_n \ket{\psi_n^{(A)}}\bra{\psi^{(A)}_n} \otimes \ket{\psi^{(\overline{A})}_n}\bra{\psi^{(\overline{A})}_n}
+\end{equation}
+with the density matrix in each component being replaced with a pure state. To see this, one can expand the density matrices in different components of Eq.~\eqref{eq:sep-def} into mixtures of pure states
+\[
+\rho_n^{(A)} \to \sum_{k} q^{(A)}_{n,k} \ket{\psi_{k,n}^{(A)}}\bra{\psi_{k,n}^{(A)}}
+\]
+where $\lrg{q^{(A)}_{n,k}}$ is a probability distribution normalized as $\sum_{k}q^{(A)}_{n,k} = 1 \;\forall n$, then the separable density matrix can be rewritten in the form of a mixture of pure states
+\begin{equation}\label{eq:sep-relabel}
+    \varrho^{\mrm{sep}}_{A|\overline{A}} 
+    = 
+    \sum_{n}  
+    \sum_{k}
+    \sum_{k'}
+    p_n
+    q^{(A)}_{n,k}
+    q^{(\overline{A})}_{n,k'}
+    \ket{\psi_{n,k}^{(A)}}\bra{\psi^{(A)}_{n,k}} 
+    \otimes 
+    \ket{\psi^{(\overline{A})}_{n.k'}}\bra{\psi^{(\overline{A})}_{n.k'}}
+\end{equation}
+Grouping three probability distributions into a single one: $p_nq^{(A)}_{n,k}q^{(\overline{A})}_{n,k'} \to p_{n,k,k'}$. The new variables also form a probability distribution, since each component is non-negative, and the following normalization condition holds
+\[
+\sum_{n,k,k'}  
+p_{n,k,k'}
+=
+\sum_{n}  
+p_n
+\sum_{k}
+q^{(A)}_{n,k}
+\sum_{k'}
+q^{(\overline{A})}_{n,k'}
+=
+1
+\]
+After proper labeling, \textbf{\textit{Eq.~\eqref{eq:sep-relabel} reduces to Eq.~\eqref{eq:sep-def-pure}, and we conclude that the definition Eq.~\eqref{eq:sep-def-pure} constructed in terms of pure states is equivalent to Def.~\ref{def:sep}}}.
+
+\begin{definition}[Full separability]\label{def:fsp}
+    If a system $\Lambda$ is divided into $n$-parties $\Lambda \to A_1|A_2|\cdots|A_n$, then a state $\varrho^{\mrm{fsp}}$ is called \textit{fully separable} if it can be expressed as
+    \begin{equation}\label{eq:fsp-def}
+        \varrho^{\mrm{fsp}} = \sum_{k} p_k \rho^{(A_1)}_{k} \otimes \rho^{(A_2)}_{k} \otimes \cdots \otimes \rho^{(A_n)}_{k}
+    \end{equation}
+    where $\lrg{p_k}$ is a probability distribution, and every component $\rho_k^{(A_i)}$ is a valid density matrix.
+\end{definition}
+Again, \textbf{\textit{each component $\rho_k^{(A_i)}$ may or may not be pure, since both cases are equivalent to each other}}. The proof is similar to what we used when proving Eq.~\eqref{eq:sep-def} is equivalent to Eq.~\eqref{eq:sep-def-pure}.
+
+\begin{definition}[Weak Biseparability~\cite{Jungnitsch-Moroder-Guhne_2011, Bertlmann-Friis_modern-quantum-theory}]\label{def:bisep}
+    A state $\varrho$ is called \textbf{\textit{weakly biseparable}} if it can be expressed as a mixture of separable states defined by Def.~\ref{def:sep}
+    \begin{equation}\label{eq:bisep-state}
+        \varrho = \sum_{A \subset \Lambda}p_{A} \varrho^{\mrm{sep}}_{A|\overline{A}}
+    \end{equation}
+    where $\lrg{p_A}$ is a probability distribution.
+\end{definition}
+
+\begin{definition}[Strong Biseparability]\label{def:bisep-2}
+    A state $\varrho$ is called \textbf{\textit{strongly biseparable}} if it can be expressed as a mixture of \textbf{biseparable pure states}
+    \begin{equation}\label{eq:bisep-state-2}
+        \varrho = \sum_{A \subset \Lambda}p_{A} \ket{\psi}_A\bra{\psi}_A \otimes\ket{\phi}_{\overline{A}}\bra{\phi}_{\overline{A}}
+    \end{equation}
+    where $\lrg{p_A}$ is a probability distribution. 
+\end{definition}
+
+Compared to Def.~\ref{def:bisep}, Def.~\ref{def:bisep-2} covers a narrower range since separable states $\varrho^{(\mrm{sep})}_{A|\overline{A}}$ in Eq.~\eqref{eq:bisep-state} are not required to be pure. Later, we will see that genuine multipartite negativity, as a monotone of multipartite entanglement, vanishes if a state is biseparable defined by Def.~\ref{def:bisep}. In other words, \textbf{the condition required by Def.~\ref{def:bisep-2} is too strong}. The range of states that are not genuinely multipartite entangled is wider than the range restricted by Def.~\ref{def:bisep-2}. 
+
+At first glance, \textbf{Ref.~\cite{Guhne-Toth_2009} and Ref.~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026} seems to adopt Def.~\ref{def:bisep-2} instead of Def.~\ref{def:bisep}, but it turns out not}. Looking carefully into Eq.~(46) of Ref.~\cite{Guhne-Toth_2009} and the Method section of Ref.~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026}, one will find that the definition of a biseparable state is
+\begin{equation}\label{eq:equiv-bisep}
+    \varrho = \sum_{k}p_k \ket{\psi^{\mrm{bsp}}_k}\bra{\psi^{\mrm{bsp}}_{k}}
+\end{equation}
+where each $\ket{\psi^{\mrm{bsp}}_k} = \ket{\varphi^{(A)}} \ket{\varphi^{(\overline{A})}}$ is biseparable with respect to some subsystem $A$, and $\lrg{p_k}$ is a probability distribution. There may be more than one state $\psi^{\mrm{bsp}}_k$ labeled by $k$ that is biseparable with respect to the partition $A|\overline{A}$. Therefore, we can sort them according to their way of dividing the system and collect the states that bipartition the system with respect to the partition $A|\overline{A}$ into a set $\mathscr{D}(A)$. In this way, the summation can be rewritten as 
+\[
+\sum_{k}p_k \ket{\psi^{\mrm{bsp}}_k}\bra{\psi^{\mrm{bsp}}_{k}}
+=
+\sum_{A\subset\Lambda}
+\underbrace{\lr{\sum_{k'\in \mathscr{D}(A)} p_{k'}}}_{p_{A}}
+\underbrace{
+\sum_{k\in D(A)} 
+\frac{p_{k}}{\sum_{k'\in \mathscr{D}(A)} p_{k'}}
+\ket{\varphi^{(A)}_k}
+\bra{\varphi^{(A)}_k}
+\otimes
+\ket{\varphi^{(\overline{A})}_k}
+\bra{\varphi^{(\overline{A})}_k}
+}_{\varrho^{\mrm{sep}}_{A|\overline{A}}} = \text{Eq.~\eqref{eq:bisep-state}}
+\]
+Based on this argument, we conclude that \textbf{\textit{Eq.~\eqref{eq:equiv-bisep} is an equivalent expression to Def.~\ref{def:bisep}}}. \textbf{\textit{According to the present literature, Def.~\ref{def:bisep} is the standard definition for biseparability. Thus, whenever we call a biseparable state in the following sections, the definition is always Def.~\ref{def:bisep}.}} 
+
+% \begin{lemma}\label{lemma:special-sep}
+%     Suppose a system $\Lambda$ can be divided into $n$ parties $\Lambda \to A_1|A_2|\cdots|A_n$, such a partition is denoted by $\mathcal{D}_n$, and there exists a series of density matrices $\lrg{\rho^{(A_1)}_k, \rho^{(A_2)}_k,\cdots,\rho^{(A_n)}_k}$ and a probability distribution $\lrg{p_k}$ such that the following convex mixture
+%     \begin{equation}\label{eq:special-sep}
+%         \varrho = \sum_{k} p_k \bigotimes_{A\in\mathcal{D}_n}\rho^{(A)}_k 
+%     \end{equation}
+%     is also a density matrix, then $\varrho$ defined in the above equation is \textit{biseparable}.
+% \end{lemma}
+% \begin{proof}
+%     The proof is trivial since each component $\bigotimes_{A\in\mathcal{D}_n}\rho^{(A)}_k$ in Eq.~\eqref{eq:special-sep} is separable. 
+% \end{proof}
+
+\begin{lemma}\label{lemma:special-sep}
+    A fully separable state defined by Def.~\ref{def:fsp} is separable with respect to any bipartition $A|\overline{A}$, hence is biseparable.
+\end{lemma}
+\begin{proof}
+    The proof is trivial since each component $\rho^{(A_1)}_{k} \otimes \rho^{(A_2)}_{k} \otimes \cdots \otimes \rho^{(A_n)}_{k}$ in Eq.~\eqref{eq:fsp-def} is separable. 
+\end{proof}
+
+\begin{definition}[Genuine Multipartite Entanglement~\cite{Bertlmann-Friis_modern-quantum-theory}]\label{def:GME}
+    A state is \textbf{\textit{genuinely multipartite entangled}} if it is \textbf{not biseparable}. %Note that the definition of \textit{biseparable} adopted here is based on Def.~\ref{def:bisep}.
+\end{definition}
+
+% \begin{definition}[Positive Partial Transpose (PPT) State]
+%     A state $\varrho$ is called a \textbf{\textit{positive partial transpose} (PPT)} state if its partial transpose $\varrho^{T_A}$ with respect to a subregion $A$ has no negative eigenvalue~\cite{Hofmann-Moroder-Guhne_2014, Peres_1996}.
+% \end{definition}
+
+
+Recently, Ref.~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026} introduces a concept of \textbf{\textit{entanglement frustration}} in \textbf{quantum spin liquid} phases, which states that genuine multipartite entanglement can be found only in \textbf{\textit{loopy}} regions that contain closed loops, contrasting the cases in \textbf{\textit{non-loopy regions}}, where genuine multipartite entanglement is significantly suppressed, which may be understood that the entanglement is \textit{frastrated} by the quantum fluctuation. To describe this phenomenon, the authors of Ref.~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026} adopt \textbf{\textit{genuin multipartite negativity}} to quantitatively measure the multipartite entanglement.
+
+\begin{definition}[Negativity]\label{def:negativity}
+    For bipartite entanglement, the \textbf{\textit{negativity}} of a state $\rho$ is defined as~\cite{Zyczkowski-Horodecki-Sanpera-Lewenstein_1998, Vidal-Werner_2002, Plenio_2005}
+    \[
+    N_A(\varrho) \equiv \frac{\norm{\varrho^{T_A}}_1 - 1}{2}
+    \]
+    where $\norm{A}_1 \equiv \tr \lr{\sqrt{A^\dagger A}}$ is the trace form of a matrix. 
+\end{definition}
+
+\begin{lemma}\label{lemma:neg-compute}
+    The negativity of a state is always positive, and the value is equal to the sum of the absolute value of negative eigenvalues of its partial transpose.
+\end{lemma}
+\begin{proof}
+    First, separate the eigenvalues of $\varrho^{T_A}$ into $R_{+} \cup R_{-}$, where $R_{+}$ contains only positive eigenvalues and $R_{-}$ contains only non-positive ones. By definition, the negativity can be expressed in terms of the eigenvalues of $\varrho^{T_A}$
+    \[
+    N_A(\varrho) = \frac{1}{2}\lr{\sum_{r \in R_+\cup R_-}\sqrt{r^2} - 1} = \frac{1}{2}\lr{\sum_{r_+\in R_+} r_+ - \sum_{r_-\in R_-} r_- - 1 } = \sum_{r_- \in R_-} \abs{r_-} \geq 0
+    \]
+    where we have used the facts that a state traces to one and a partial transpose is a trace-preserving operation.
+\end{proof}
+
+\begin{definition}
+    A \textbf{\textit{minimum negativity}} is the smallest possible negativity among all possible bipartitions of the system $\Lambda \to A|\overline{A}$
+    \[
+    N^{\mrm{min}}(\varrho) \equiv \min_{A \subset \Lambda} N_A(\varrho)
+    \]
+    Such a quantity does not depend on the partition. If the Hilbert space $\mathcal{H}$ is restricted in such a way that it can only be separated into \textbf{\textit{n} local subspaces (parties)} $\mathcal{H} = \bigotimes_{k=1}^{n}\mathcal{H}_k$, then there are $2^{n-1} - 1$ different ways to bipartition the system. If such a constraint is provided, then the subregion $A$ is required to be a composition of the given elementary regions. In this case, the minimum negativity is specifically called an \textbf{\textit{n-party minimum negativity}}, denoted by $\boldsymbol{N^{\mrm{min}}_n(\varrho)}$. 
+\end{definition}
+
+The minimum negativity encodes information about the genuine multipartite entanglement, as it searches over all possible system separations. However, it is not adequate as a monotone that quantifies the GME since $N^{\mrm{min}}(\varrho) > 0$ does not guarantee GME. To achieve this purpose, the authors of \cite{Jungnitsch-Moroder-Guhne_2011} and \cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026} came up with the following quantity that modifies the previous definition.
+
+\begin{lemma}\label{lemma:sep-zero-neg}
+    A separable state has zero minimum negativity.
+\end{lemma}
+\begin{proof}
+    According to Def.~\ref{def:sep}, if a state $\varrho$ is separable, then there exists at least a bipartition $\Lambda \to A|\overline{A}$ such that $\varrho$ can be expressed in the form of Eq.~\eqref{eq:sep-def}. Take such a bipartition to compute the negativity $N_A(\varrho)$, we obtain
+    \[
+    N_A(\varrho) = \frac{1}{2}
+    \lr{
+        \norm{
+            \sum_{n} p_n 
+            \lr{\rho^{(A)}_n}^{T_A}
+            \otimes 
+            \rho^{(\overline{A})}_n
+        }_1 
+        - 
+        1
+    }
+    \]
+    Because $\rho^{(A)}_n$ is a density matrix, its transpose is still a density matrix $    \lr{\rho^{(A)}_n}^{T_A}
+    =
+    \rho^{(A)*}_n$. With this property, the density matrix after the partial transpose is still a valid density matrix satisfying $\Tr\lr{\varrho^{T_A}} = 1$ and with all the eigenvalues non-negative. According to Lemma~\ref{lemma:neg-compute}, the resulting negativity is zero. Because negativity is always non-negative, this result implies that $  N_A(\varrho)  $ reaches its minimum value when considering the bipartition $A|\overline{A}$.
+\end{proof}
+
+\begin{definition}[Genuine Multipartite Negativity (\textbf{GMN})~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026}]\label{def:GMN_1}
+    Denote by $\mathcal{DC} \equiv \lrg{\lrg{\rho_k}}$ the set of \textit{decomposition} $\lrg{\rho_k}$ of the state $\varrho$, where each decomposition can expand the density matrix as $\varrho = \sum_{k}p_k\rho_k$ with $\lrg{p_k}$ a probability distribution, then the \textbf{\textit{genuin multipartite negativity} (GMN)} of a state $\varrho$, denoted by $\mathcal{N}(\varrho)$, is defined as 
+    \begin{equation}\label{eq:GMN}
+        \mathcal{N}(\varrho) \equiv \min_{\lrg{\rho_k} \in \mathcal{DC}} \sum_{k}p_k N^{\mrm{min}}(\rho_k)
+    \end{equation}
+    A \textbf{\textit{n-party genuine multipartite negativity}}, denoted by $\boldsymbol{\mathcal{N}_n(\varrho)}$, is defined in the same way as Eq.~\eqref{eq:GMN}, with each $N^{\mrm{min}}(\rho_k)$ being replaced with the $n$-party genuine multipartite negativity $N^{\mrm{min}}_n(\rho_k)$.
+\end{definition}
+
+\begin{lemma}\label{lemma:bisep-zero-GMN}
+    A biseparable state has zero GMN. Note that the definition of biseparability adopted here is based on Def.~\ref{def:bisep}.
+\end{lemma}
+\begin{proof}
+    If a state $\varrho$ is biseparable, then it can be expressed in the form given by Eq.~\ref{eq:bisep-state}. Evaluating the mixture of the negativity of the separable components in Eq.~\eqref{eq:bisep-state} 
+    \[
+    \sum_{k}p_k N^{\mrm{min}} \lr{\rho^{(\mrm{sep})}_{A_k|\overline{A_k}}}
+    =
+    0
+    \]
+    gives zero because, according to Lemma~\ref{lemma:sep-zero-neg}, the minimum negativity of a separable state is zero. Because the lower limit of the negativity is zero, the previous observation implies that the biseparable decomposition Eq.~\eqref{eq:bisep-state} gives the minimum in Eq.~\eqref{eq:GMN} directly. 
+\end{proof}
+
+\begin{theorem}[GMN as a Monotone]
+    A state is genuinely multipartite entangled if its GMN is finite.
+\end{theorem}
+\begin{proof}
+    Lemma.~\ref{lemma:bisep-zero-GMN} implies that a state having a finite GMN must not be biseparable. According to Def.~\ref{def:GME}, a genuinely multipartite state is a state that is not biseparable. Combining these two facts proves this corollary.
+\end{proof}
+
+The above definition can be found in Ref.~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026}. The searching of the separation $\lrg{\rho_k}$ that minimizes the functional $\sum_{k}p_k N^{\mrm{min}}(\rho_k)$ can be implemented using \textbf{semidefinite programming} introduced in Ref.~\cite{Jungnitsch-Moroder-Guhne_2011, Hofmann-Moroder-Guhne_2014}.
+
+\begin{definition}[Fully Decomposable Witness]
+    A \textit{entanglement witness} is \textit{fully decomposable} if $\forall A \subset \Lambda$, there exist \textbf{positive semidefinite}~\cite{Lewenstein-Kraus-Cirac-Horodecki_2000} operators $P$ and $Q$ such that 
+    \[
+    W = P + Q^{T_A}
+    \]
+    where $T_A$ stands for the partial transpose with respect to $A$. Ref.~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026} adds one more constraint to the operator $Q$ that $Q \leq \mathds{1}$.
+\end{definition}
+The definition of fully decomposable witnesses can be used to reformulate the genuine multipartite negativity that can be computed numerically more easily.   
+\begin{definition}[Genuine Multipartite Nagativeity~\cite{Jungnitsch-Moroder-Guhne_2011, Hofmann-Moroder-Guhne_2014}]\label{def:GMN_2}
+    Given $\mathfrak{W}$ the set of all decomposable witnesses, the genuine multipartite entanglement of a state $\varrho$ is defined as
+    \[
+    \mathcal{N}(\varrho) \equiv -\min_{W \in \mathfrak{W}}\Tr\lr{\varrho W}
+    \]
+    Moreover, Ref.~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026} further shows that the set $\mathfrak{W}$ can be reduced to a set that only contains the partial transpose, $\mathfrak{W} = \lrg{Q_A^{T_A} \; \forall A\;:\; 0 \leq Q_A \leq \mathds{1}}$ of semidefinite operators~\cite{Lewenstein-Kraus-Cirac-Horodecki_2000}.
+\end{definition}
+
+\begin{theorem}
+    Definitions \ref{def:GMN_1} and \ref{def:GMN_2} are equivalent.
+\end{theorem}
+\begin{proof}
+    We start by discussing an expression equivalent to the minimum negativity defined in Def.~\ref{def:negativity}. First, decompose the partial transpose of the density matrix $\varrho^{T_A} = \mathcal{O}_+ + \mathcal{O}_-$ into a semidefinite $\mathcal{O}_+ \geq 0$ and a negative part $\mathcal{O}_- < 0$. By definition, the negativity $N(\varrho)$ is equal to the absolute value of the trace of the negative part $\abs{\Tr\lr{\mathcal{O}_-}} = -\Tr\lr{\mathcal{O}_-}$. Suppose an operator $0 \leq Q \leq \mathds{1}$ is semidefinite, then the composition $\mathcal{O}_+ Q$ is always semidefinite, while $\mathcal{O}_-Q$ is always negative, rendering the following expression of the trace
+    \[
+    -\Tr\lr{\varrho^{T_A} Q} 
+    = 
+    -\Tr\lr{\mathcal{O}_+ Q} 
+    - 
+    \Tr\lr{\mathcal{O}_- Q}
+    =
+    -\abs{\Tr\lr{\mathcal{O}_+ Q}}
+    +
+    \abs{\Tr\lr{\mathcal{O}_- Q}}
+    \]
+
+    \[
+    - \min_{0\leq Q \leq\mathds{1}} \Tr\lr{\varrho^{T_A} Q}
+    =
+    - \min_{0\leq Q \leq\mathds{1}} \abs{\Tr\lr{\mathcal{O}_+ Q}}
+    +
+    \max_{0\leq Q \leq\mathds{1}} \abs{\Tr\lr{\mathcal{O}_- Q}}
+    \]
+
+    \[
+    \abs{\Tr\lr{\mathcal{O}_- Q}} 
+    \leq 
+    \abs{\Tr\lr{\mathcal{O}_-^\dagger\mathcal{O}_-}}^{1/2} 
+    \abs{\Tr \lr{Q^\dagger Q}}^{1/2}
+    \]
+    Because both $(-\mathcal{O}_-)$ and $Q$ are positive semidefinite, we have
+    \[
+    \abs{\Tr\lr{\mathcal{O}_-^\dagger\mathcal{O}_-}}^{1/2}  \abs{\Tr \lr{Q^\dagger Q}}^{1/2}
+    \leq
+    \abs{\Tr \mathcal{O_-}} \abs{\Tr Q}
+    \]
+    Together, we obtain
+    \[
+    \max_{0\leq Q \leq\mathds{1}} \abs{\Tr\lr{\mathcal{O}_- Q}}
+    =
+    \abs{\Tr\mathcal{O}_-} \max_{0\leq Q \leq\mathds{1}} \abs{\Tr Q}
+    =
+    \abs{\Tr\mathcal{O}_-}
+    =
+    N(\varrho)
+    \]
+
+    \[
+    -\min_{-\leq Q\leq\mathds{1}}\Tr\lr{\varrho^{T_A} Q} = -\min_{-\leq Q\leq\mathds{1}}\Tr\lr{\varrho Q^{T_A}} = N(\varrho)
+    \]
+    \alert{continue}
+    
+    \begin{align*}
+        \mathcal{L}(\lrg{\rho_k}, W) &= \sum_k p_k N^{\min}(\rho_k) + \mrm{Tr}
+        \lr{
+        W \underbrace{\lr{\rho - \sum_k p_k \rho_k}}_{\text{constraint}} 
+        } \\
+        &= \mrm{Tr}\lr{W\rho} + \sum_k p_k \lr{N^{\min}(\rho_k) - \mrm{Tr}\lr{W\rho_k}}
+    \end{align*}
+    Because $p_k\geq 0 \forall k$, the dual problem requires
+    \[
+    N^{\min}(\rho_k) - \mrm{Tr}\lr{W\rho_k} \geq 0
+    \]
+    \alert{continue}
+\end{proof}
+
+\section{Deconfined Gauge and Loopy Entanglement Pattern}
+
+\begin{equation}
+    \rho = \rho_1\otimes\rho_2 + c\mathsf{S}
+\end{equation}
+where $\mathsf{S}$ is an element of the Pauli group. The density matrix must satisfy
+\[
+\Tr\rho = 1,\; \rho >0,\; \rho^\dagger = \rho
+\]
+Hermiticity restricts $c\in\mathbb{R}$. Positive-semidefiniteness provides the constraint
+\[ c\lambda(\mathsf{S}) \geq -\min \lambda(\rho_1\otimes\rho_2)
+\]
+which is equivalent to
+\[
+\abs{c} \leq \lambda_{\mrm{min}}(\rho_1) \lambda_{\mrm{min}}(\rho_2)
+\]
+If $\rho$ is separable with respect to $1|2$, then $\rho^{T_1} \geq 0$, which means that $c$ must satisfy the same constraint
+\[
+\abs{c} \leq \lambda_{\mrm{min}}(\rho_1^{T_1}) \lambda_{\mrm{min}}(\rho_2)
+=
+\lambda_{\mrm{min}}(\rho_1) \lambda_{\mrm{min}}(\rho_2)
+\]
+The new state $\rho$ is then genuinely entangled if the coefficient $c = \anglelr{\mathsf{S}}$ exceeds the limit. This implies an intuitive physical picture: The reduced density matrices of the subregions set an upper bound on the expectation value of string operators supported on the entire region beyond which the overall state must be genuinely entangled.
+
+\[
+\rho_{\de\Gamma}
+=
+\frac{1}{2^{\abs{\de\Gamma}}} \lr{
+\sum_{\mathsf{S} \in {\de\Gamma}_L} \anglelr{\mathsf{S}} \mathsf{S}
+}
+\otimes
+\lr{
+\sum_{\mathsf{S} \in {\de\Gamma}_R} \anglelr{\mathsf{S}} \mathsf{S}
+}
++
+\anglelr{W_{\de\Gamma}}W_{\de\Gamma} + \text{others}
+\]
+
+\[
+\anglelr{W_{\de\Gamma}}
+\sim
+\left\{
+\begin{array}{lcl}
+      e^{-\alpha\abs{\de\Gamma}} & ; & \text{Perimeter law (Deconfined)} \\
+      e^{-\alpha\abs{\Gamma}} & ; & \text{Area law (Confined)}
+\end{array}
+\right.
+\]
+
+\[
+e^{-\alpha \abs{\de\Gamma}} \gg e^{-\alpha \abs{\Gamma}}
+\]
+Therefore, we conclude that \textbf{a deconfined phase is more likely to violate the limit and make the final density matrix $\rho_{\de\Gamma}$ genuinely entangled.} In the meantime, a deconfined gauge field is an indicator of the existence of fractionalized excitations in a quantum spin system, which is a characteristic feature of a quantum spin liquid. In other words, \textbf{the reduced density matrix of a quantum spin liquid state in a loopy region is more likely to be genuinely entangled}.
+
+\[
+\rho_{\de\Gamma}
+=
+\bigotimes_{n=1}^{N}
+\rho_n
++
+\anglelr{W_{\de\Gamma}}W_{\de\Gamma} + \text{others}
+\]
+where each subsystem reduced density matrix is
+\[
+\rho_n \equiv \frac{1}{2^{\abs{\de\Gamma_n}}} \sum_{\mathsf{S}\in\de\Gamma_n} \anglelr{\mathsf{S}}\mathsf{S}
+\]
+Let $\chi \sim \abs{\anglelr{\bog{\sigma}_i\cdot\bog{\sigma}_j}}$ be the magnitude of the spin correlation, then 
+\[
+\lambda_{\mrm{min}}\lr{\rho_n} \sim \frac{1}{2^{\abs{\de\Gamma}/N}}\lr{1 - \frac{\abs{\de\Gamma}}{N}\chi}
+\]
+If the final state $\rho_{\de\Gamma}$ is not biseparable with respect to this $N$-partition, the condition would be
+\[
+\anglelr{W_{\de\Gamma}}
+\leq
+\prod_{n=1}^{N}\lambda_{\mrm{min}}(\rho_n) \sim \frac{1}{2^{\abs{\de\Gamma}}}\lr{1- \frac{\abs{\de\Gamma}}{N}\chi}^N
+=
+e^{-\gamma \abs{\de\Gamma}}
+\]
+where
+\[
+\gamma \equiv \ln 2 - \frac{N}{\abs{\de\Gamma}}\ln\lr{1 - \frac{\abs{\de\Gamma}}{N}\chi} \approx \ln2 - \ln\lr{1 - \chi} = \ln\lr{\frac{2}{1 - \chi}}
+\]
+
+Consider two concentric annuli
+\[
+\rho \approx \rho_1\otimes\rho_2 + \frac{1}{2^{\abs{\de\Gamma_1\cup\de\Gamma_2}}} \sum_{n}\anglelr{\mathsf{S}_n}\mathsf{S}_n
+\]
+Each $\mathsf{S}_n$ satisfying $[\mathsf{S}_n,\mathsf{S}_m]\approx 0$ is a spin dimer operator that crosses the boundary between the outer and inner annuli. If the state $\rho$ is separable with respect to this bipartition, then the condition is
+\[
+\frac{1}{2^{\abs{\de\Gamma_1\cup\de\Gamma_2}}} \sum_{n}\abs{\anglelr{\mathsf{S}_n}} \sim 
+\frac{1}{2^{2\abs{\de\Gamma}}} \abs{\de\Gamma}\chi \leq \lambda_{\mrm{min}}(\rho_1^{T_1}) \lambda_{\mrm{min}}(\rho_2) = \lambda_{\mrm{min}}(\rho_1) \lambda_{\mrm{min}}(\rho_2)
+\]
+where we have assumed that the two thin annuli are approximately identical in length $\abs{\de\Gamma_1} \approx \abs{\de\Gamma_2} \approx \abs{\de\Gamma}$. For a thin annulus, the smallest eigenvalue of the reduced density matrix can approximately be written as (treat the system as an assembly of isolated spin dimers)
+\[
+\lambda_{\mrm{min}}(\rho_1) 
+\approx 
+\lambda_{\min}(\rho_2) 
+\sim 
+\frac{1}{2^{\abs{\de\Gamma}}} \lr{1 -  \chi}^{\abs{\de\Gamma}} 
+\]
+Together, we obtain an approximate condition for the state to be separable 
+\[
+\abs{\de\Gamma}\chi \leq \lr{1 - \chi}^{2\abs{\de\Gamma}} \approx 0
+\]
+This condition is almost impossible to satisfy unless the two annuli are uncorrelated $\chi \approx 0$, which implies that \textbf{the two connected concentric thin annuli are likely genuinely entangled}.
+
+In summary, no matter how entangled the elementary regions are, \textbf{the reduced density matrix of a quantum spin liquid state is very likely to be genuinely multipartite entangled if the total region contains loops}.
+
+\noindent\rule{\textwidth}{0.2pt}
+
+If $\mathcal{O}\in\mathfrak{W}$
+\[
+\abs{\Tr(\mathsf{S} \mathcal{O})} 
+\leq 
+\sqrt{\Tr(\mathsf{S}^2)\Tr(\mathcal{O}^2)}
+=
+2^{N/2}\sqrt{\Tr(\mathcal{O}^2)}
+\leq 
+2^{N/2}\sqrt{\Tr\mathds{1}} = 2^{N}
+\]
+
+\[
+-1 \leq \frac{1}{2^N}\Tr(\mathsf{S} \mathcal{O}) \leq 1
+\]
+
+\begin{align*}
+    \rho_{\de\Gamma}
+    &= \frac{1}{2^{\abs{{\de\Gamma}}}} \sum_{\mathsf{S} \in {\de\Gamma}} \anglelr{\mathsf{S}} \mathsf{S} \\
+    &\sim 
+    \frac{1}{2^{\abs{{\de\Gamma}}}}
+    \lrm{
+        \mathds{1}
+        +
+        \sum_{\mathsf{S} \in {\de\Gamma}_L} \anglelr{\mathsf{S}} \mathsf{S}
+        +
+        \sum_{\mathsf{S} \in {\de\Gamma}_R} \anglelr{\mathsf{S}} \mathsf{S}
+        +
+        e^{-\alpha \abs{{\de\Gamma}}} \hat{W}_{{\de\Gamma}}
+        \lr{
+            \sum_{\mathsf{S} \in {\de\Gamma}_L} \anglelr{\mathsf{S}}^{-1} \mathsf{S}
+            +
+            \sum_{\mathsf{S} \in {\de\Gamma}_R} \anglelr{\mathsf{S}}^{-1} \mathsf{S}
+        }
+    }
+\end{align*}
+
+\[
+\mathds{1}
++
+\sum_{\mathsf{S} \in {\de\Gamma}_L} \anglelr{\mathsf{S}} \mathsf{S}
++
+\sum_{\mathsf{S} \in {\de\Gamma}_R} \anglelr{\mathsf{S}} \mathsf{S}
+=
+\lr{
+\mathds{1}_{\de\Gamma_L}
++
+\sum_{\mathsf{S} \in {\de\Gamma}_L} \anglelr{\mathsf{S}} \mathsf{S}
+}
+\otimes
+\lr{
+\mathds{1}_{\de\Gamma_R}
++
+\sum_{\mathsf{S} \in {\de\Gamma}_R} \anglelr{\mathsf{S}} \mathsf{S}
+}
+\]
+is a separable state. Thus, there exists an operator in $\mathfrak{W}$ whose inner product with the combined state is zero. 
+
+\[
+\frac{1}{2^N} \sum_n c_n\Tr\lr{\mathsf{S}_n\mathcal{O}} \leq 
+\frac{1}{2^N} \sum_n \abs{c_n} \abs{\Tr\lr{\mathsf{S}_n\mathcal{O}} }
+\leq
+\sum_{n}\abs{c_n}
+\]
+
+\[
+\Tr\lrm{
+e^{-\alpha \abs{{\de\Gamma}}} \hat{W}_{{\de\Gamma}}
+        \lr{
+            \sum_{\mathsf{S} \in {\de\Gamma}_L} \anglelr{\mathsf{S}}^{-1} \mathsf{S}
+            +
+            \sum_{\mathsf{S} \in {\de\Gamma}_R} \anglelr{\mathsf{S}}^{-1} \mathsf{S}
+        }
+\mathcal{O}
+}
+\leq 
+2^{\abs{\de \Gamma}}
+e^{-\alpha \abs{\de \Gamma}}
+\lr{
+\sum_{\mathsf{S} \in {\de\Gamma}_L} \abs{\anglelr{\mathsf{S}}}^{-1}
++
+\sum_{\mathsf{S} \in {\de\Gamma}_R} \abs{\anglelr{\mathsf{S}}}^{-1}
+}
+\]
+
+\[
+\abs{
+\sum_n c_n \Tr\lr{\mathsf{S}_n\mathcal{O}}
+} 
+\leq 
+\sqrt{
+\sum_n c_n^2
+} 
+\sqrt{
+\sum_n
+\Tr^2\lr{\mathsf{S}_n\mathcal{O}}
+}
+\]
+
+Negativity $\Tr\lr{\rho_{\de\Gamma_L} \mathcal{O}} \leq 0$ implies
+\[
+\sum_{\mathsf{S}\in\de\Gamma_L} \anglelr{\mathsf{S}}\Tr\lr{\mathsf{S}\mathcal{O}} 
+\leq
+-\Tr\mathcal{O}
+\leq
+0 \;;\qquad \mathcal{O}\in\mathfrak{W}
+\]
+Assume that $\rho_{\de\Gamma_L}$ is biseparable, then there exists an operator $\mathcal{O}_{L}$ such that
+\[
+\sum_{\mathsf{S}\in\de\Gamma_L} \anglelr{\mathsf{S}}\Tr\lr{\mathsf{S}\mathcal{O}_L} 
+=
+-\Tr\mathcal{O}_L
+\]
+
+\section{GME in Spin-1/2 Systems}
+In Ref.~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026}, \textit{entanglement frustration} consists of two major aspects:
+\begin{enumerate}
+    \item In a quantum spin liquid phase, the GME is suppressed in non-loopy regions.
+    \item In a quantum spin liquid phase, the GME emerges in loopy regions.
+\end{enumerate}
+Based on their observation, we would like to ask two questions:
+\begin{enumerate}
+    \item Which feature of a quantum spin liquid phase causes the suppression of GME in non-loopy regions? 
+    \begin{itemize}
+        \item Symmetry-preserving ground state
+        \item Topological ground state degeneracy
+        \item Fractionalization of excitations 
+        \item Anyon statistics (which is also related to the ground state degeneracy)
+    \end{itemize} 
+    \item For what reason do loops matter? Why does it stabilize the GME?
+\end{enumerate}
+
+two conjectures
+\begin{enumerate}
+    \item Symmetry-preserving density matrices that bear string-like forms are not genuinely multipartite entangled in regions that do not contain loops.
+
+    \item A stabilizer projector as a density matrix is genuinely multipartite entangled.
+\end{enumerate}
+
+\subsection{Full Separability with respect to Micropartition: Classical Hidden Variables}
+If a state of a spin-1/2 system $\Lambda$ is divided into $\abs{\Lambda}$ parties, which means every party contains only one spin, then a fully separated state under this partition can be expressed as
+\begin{equation}\label{eq:fsp-decomp}
+    \varrho_{s} = \sum_{k} p_k \bigotimes_{i\in\Lambda}\lr{\frac{\mathds{1} + \bo{v}_i^{(k)}\cdot\bog{\sigma}_i}{2}}
+    =
+    \frac{1}{2^{\abs{\Lambda}}}
+    \sum_{A\subset\Lambda} 
+    \mathop{\sum_{\lrg{\mu}_A}}_{\mu=x,y,z}
+    \lr{ 
+        \sum_{k} p_k 
+        \prod_{i\in A}v^{(k)\mu_i}_i
+    }
+    \bigotimes_{i\in A}\sigma_i^{\mu_i}
+\end{equation}
+where $\bo{v}_i^{(k)} = (v_i^{(k)x}, v_i^{(k)y}, v_i^{(k)z})$ with $\abs{\bo{v}_i^{(k)}}\leq 1$ is a vector with three components. The constraint on the vector's magnitude ensures that each density matrix is positive definite.
+
+\begin{definition}[Micropartition]
+    For a quantum mechanical system $\Lambda$ composed of $\abs{\Lambda}$ elementary degrees of freedom, e.g., spins, fermions, and bosons, a \textit{\textbf{micropartition}} of $\Lambda$ is a partition that divides the system into $\abs{\Lambda}$ parties, $\Lambda\to A_1|A_2|\cdots|A_{\abs{\lambda}}$, where each party $A_i$ contains only one elementary degree of freedom.
+\end{definition}
+It is then obvious that the expression \textbf{\textit{Eq.~\eqref{eq:fsp-decomp} is the most general form of a fully separable state with respect to a micropartition of a spin-1/2 system}}. In the meantime, since Pauli operators are the generators of $SU(2)$ operators and bear a $\mathbb{Z}_2$ feature, the density matrix of a spin-1/2 system can also be expressed as
+\begin{equation}\label{eq:spin-rho-general}
+    \varrho_s = \frac{1}{2^{\abs{\Lambda}}}
+    \sum_{A\subset \Lambda} 
+    \sum_{\lrg{\mu}_A} 
+    \Anglelr{\bigotimes_{i\in A}\sigma^{\mu_i}_i}
+    \bigotimes_{i\in A}\sigma^{\mu_i}_i
+\end{equation}
+Comparing Eq.~\eqref{eq:spin-rho-general} with Eq.~\eqref{eq:fsp-decomp}, we obtain a relation between the vectors $\lrg{\bo{v}^{(k)}_i}$, the probability distribution $\lrg{p_k}$, and the multi-spin correlation functions:
+\begin{equation}\label{eq:fsp-hierarch-general}
+    \Anglelr{\prod_{i\in A} v^{\mu_i}_i}_{\mrm{cl}}
+    :=
+    \sum_{k} p_k
+    \prod_{i\in A} v^{(k)\mu_i}_i
+    =
+    \Anglelr{\bigotimes_{i\in A}\sigma^{\mu_i}_i}
+\end{equation}
+Or, comparing both sides term by term to obtain a series of relations
+\begin{equation}\label{eq:fsp-hierarchy}
+\left\{
+    \begin{aligned}
+        \anglelr{v^{\mu}_i}_{\mrm{cl}} &:= \arrequ{\sum_{n}p_n v^{(n)\mu}_i = \anglelr{\sigma_i^{\mu}}} \\
+        \anglelr{v^{\mu}_i v^{\nu}_j}_{\mrm{cl}}  
+        &= \arrequ{\sum_{n}p_n v^{(n)\mu}_i v^{(n)\nu}_j = \anglelr{\sigma_i^{\mu}\sigma^{\nu}_j} } \\
+        \anglelr{v^{\mu}_i v^{\nu}_j v^{\lambda}_k}_{\mrm{cl}} 
+        &= \arrequ{\sum_{n}p_n v^{(n)\mu}_i v^{(n)\nu}_j v^{(n)\lambda}_k = \anglelr{\sigma_i^{\mu}\sigma^{\nu}_j\sigma^{\lambda}_k} } \\
+        &\vdots
+    \end{aligned}
+\right.
+\end{equation}
+This relation implies that the spin correlations can be interpreted by a classical probability theory with a probability distribution $\lrg{p_k}$ and classical variables $\lrg{\bo{v}^{(k)}_i}$. Therefore, for a fully separable state, the correlation is not truly quantum. Chances are there is an equivalent classical interpretation that describes the same physical phenomena.
+
+Suppose that the following operator, composed of $N$ Pauli strings, is a valid density matrix of a spin-1/2 system $\Lambda$, 
+\begin{equation}\label{eq:string-expansion}
+    \varrho 
+    = 
+    \frac{1}{2^{\abs{\Lambda}}}
+    \lr{
+    \mathds{1}_\Lambda
+    +
+    \sum_{n=1}^{N}\anglelr{\Sigma_n}\Sigma_{n}
+    },
+\end{equation}
+where $\Sigma_{n}$ is a Pauli string operator whose support is a subsystem $\mrm{Sup}_n\subset\Lambda$, and each component is accompanied by a coefficient $\anglelr{\Sigma_n}$. If the density matrix of the above form is fully separable with respect to the micropartition, then conditions \eqref{eq:fsp-hierarch-general} can be written as
+\[
+\anglelr{\Sigma_n} = \sum_{k} p_k \prod_{i\in \mrm{Sup}_n} v_i^{(k)\mu_i(\Sigma_n)}
+\]
+For quantum spin liquids, we have a general constraint due to the absence of local order parameters
+\[
+\sum_{k} p_k v^{(k)\mu_i}_i = 0
+\]
+
+
+\subsection{Pauli Stabilizer}
+\begin{lemma}\label{lemma:pauli-decompose}
+    Given a series of operators $\lrg{\sigma_i\;:\;i\in \Lambda }$ that commute with each other, the following identity holds
+    \[
+    \mathds{1}_\Lambda + \bigotimes_{i\in\Lambda}\sigma_i 
+    = 
+    \frac{1}{2^{\abs{\Lambda} - 1}} \mathop{\sum_{\lrg{s=\pm}}}_{\prod_is_i = 1}
+    \prod_{i\in\Lambda}
+    \lr{\mathds{1}_i + s_i\sigma_i}
+    \]
+\end{lemma}
+\begin{proof}
+\textit{(Sketch)}
+    \[
+    1+\sigma_1\sigma_2 = \frac{1}{2}\lr{1+\sigma_1}\lr{1+\sigma_2} + \frac{1}{2}\lr{1-\sigma_1}\lr{1-\sigma_2}
+    \]
+    \[
+    1-\sigma_1\sigma_2 = \frac{1}{2}\lr{1-\sigma_1}\lr{1+\sigma_2} + \frac{1}{2}\lr{1-\sigma_1}\lr{1+\sigma_2}
+    \]
+\end{proof}
+\begin{theorem}\label{lemma:single-stabilizer-generator}
+    A density matrix of the following form
+    \begin{equation}\label{eq:proj-rho-not-GME}
+        \varrho = \frac{\mathds{1}_\Lambda + \Sigma_\Lambda}{2^{\abs{\Lambda}}},
+    \end{equation}
+    where $\Sigma_{\Lambda}$ is a Pauli string operator supported on the subsystem $\Lambda$, is fully separable with respect to its micropartition. Hence, it is \textit{\textbf{not} genuinely multipartite entangled}.
+\end{theorem}
+\begin{proof}
+Since any Pauli string can be decomposed into a product of Pauli operators $\Sigma_{\Lambda} = \bigotimes_{i\in\Lambda}\sigma_i$, according to Lemma~\ref{lemma:pauli-decompose}, the density matrix Eq.~\eqref{eq:proj-rho-not-GME} can be rewritten as
+\[
+\varrho = 
+\frac{\mathds{1}_\Lambda + \bigotimes_{i\in\Lambda}\sigma_i }{2^{\abs{\Lambda}}}
+= 
+\mathop{\sum_{\lrg{s=\pm}}}_{\prod_is_i = 1}
+\frac{1}{2^{\abs{\Lambda} - 1}} 
+\prod_{i\in\Lambda}
+\lr{\frac{\mathds{1}_i + s_i\sigma_i}{2}}
+\]
+Since $\mathop{\sum_{\lrg{s=\pm}}}_{\prod_is_i = 1}
+\frac{1}{2^{\abs{\Lambda} - 1}} = 1$, the density matrix $\varrho$ is of the same form as Eq.~\eqref{eq:fsp-decomp}, which completes the proof.  
+% The system $\Lambda$ can be separated into the bipartitioned $A|\overline{A}$. In this way, the density matrix Eq.~\eqref{eq:proj-rho-not-GME} can be rewritten in the following form 
+% \[
+% \rho = \frac{\mathds{1}_A\mathds{1}_{\overline{A}} + \Sigma_A\Sigma_{\overline{A}}}{2^{\abs{A}+\abs{\overline{A}}}}
+% \]
+% where the two Pauli strings $\Sigma_{A}$ and $\Sigma_{\overline{A}}$, supported on the subregion $A$ and $\overline{A}$, respectively, combine to form the original Pauli string $\Sigma_{\Lambda}$ supported on the initial system. In this expression, the density matrix can be separated directly
+% \[
+% \rho 
+% = 
+% \frac{1}{2}
+% \lr{\frac{\mathds{1}_A + \Sigma_A}{2^{\abs{A}}}}
+% \lr{
+% \frac{\mathds{1}_{\overline{A}} + \Sigma_{\overline{A}}}{2^{\abs{\overline{A}}}}
+% }
+% +
+% \frac{1}{2}
+% \lr{\frac{\mathds{1}_A - \Sigma_A}{2^{\abs{A}}}}
+% \lr{
+% \frac{\mathds{1}_{\overline{A}} - \Sigma_{\overline{A}}}{2^{\abs{\overline{A}}}}
+% }
+% \]
+% which is separable with respect to bipartition $A|\overline{A}$, according to Def.~\ref{def:sep}, and the size of the subsysten $A$ is arbitrary. Since a separable state is by definition a weakly biseparable state, according to Def.~\ref{def:GME}, the above result completes the proof. 
+\end{proof}
+
+\begin{corollary}\label{cor:single-generator}
+    The ground-state density matrix of a $\mathbb{Z}_2$ string net model (toric code model) in a subsystem containing only one plaquette or star is not genuinely multipartite entangled.
+\end{corollary}
+Lemma~\ref{lemma:single-stabilizer-generator} and its corollary show that \textbf{a single gauge loop (Wilson loop) without matter in a $\mathbb{Z}_2$ gauge theory is not adequate to produce GME, regardless of how large the loop is}. 
+
+Consider a larger region in a toric code model that includes only two plaquettes. The reduced density matrix of the toric code ground state of such a subsystem is
+\begin{equation}\label{eq:2loop-TC-rho}
+    \varrho = \frac{1}{2^7}\lr{1 + P_L}\lr{1 + P_R} = \frac{1}{2^7}\lr{1 + P_L + P_R + P_LP_R}
+\end{equation}
+where
+\[
+P_L = Z_1Z_3Z_4Z_6 \;,\; P_R = Z_2Z_4Z_5Z_7 \;,\; P_LP_R = Z_1Z_2Z_3Z_5Z_6Z_7
+\]
+
+\subsection{Negativity for Characterizing Topological Order}
+
+Numerous works have utilized negativity to study the entanglement pattern in topologically ordered states~\cite{Lee-Vidal_2013, Castelnovo_2013}. Moreover, this technique sheds light on how to characterize the pattern of long-range entanglement and topological orders in mixed states~\cite{Lu-Hsieh-Grover_2020, Wang-Wu-Wang_2025, Lu-Vijay_2023}.
+
+\subsection{Benzene}
+Here we consider the simplest RVB state. An approximated wave function of the valence electrons in a benzene molecule reads
+\[
+\ket{\psi} = \ket{[12]}\ket{[34]}\ket{[56]} + \ket{[23]}\ket{[45]}\ket{[61]}
+\]
+where $\ket{[ij]} \equiv \frac{1}{\sqrt{2}}\lr{\ket{\uparrow_i \downarrow_j} - \ket{\downarrow_i\uparrow_j}}$ stands for a spin singlet pair that forms a $\pi$-bond that connects two nearby atoms.   
+
+\[
+\ket{[ij]}\bra{[ij]} = \frac{1}{2^2}\lr{\mathds{1} - \bog{\sigma}\cdot\bog{\sigma}}
+\]
+
+\subsection{Majumdar-Ghosh State, MPS Representation, and Biseparability}
+Consider a \textit{Majumdar-Ghosh state}~\cite{Majumdar-Ghosh_1969}, a superposition of two VBS states on a 1D spin-1/2 chain where one of the states differs from the other by a translation of one site, 
+\[
+\ket{\psi} = \frac{1}{\sqrt{2}}\ket{\cdots[12][34][56]\cdots} + \frac{1}{\sqrt{2}}\ket{\cdots [23][45][67]\cdots}
+\]
+which is similar to the wave function of a benzene molecule. Such a state has an MPS representation of bond dimension $\chi=3$~\cite{Perez-Garcia-Verstraete-Wolf-Cirac_2007}. 
+\[
+\ket{\psi} = \tTr\lr{\cdots\ket{T_1}\ket{T_2}\ket{T_3}\cdots}
+\]
+where $\tTr$ only contracts virtual indices, and each ket symbol is represented by a matrix with spin states as its elements,
+\[
+\ket{T_i} \equiv \sum_{s_i = \uparrow/\downarrow} \ket{\sigma_i}T^{\sigma_i}
+=
+\frac{1}{\sqrt{2}}
+\begin{pmatrix}
+    0 & \ket{\uparrow}_i & 0 \\
+    \ket{\downarrow}_i & 0 & -\ket{\uparrow}_i \\
+    0 & \ket{\downarrow}_i & 0
+\end{pmatrix}
+\]
+with the matrices defined as
+\[
+T^{\uparrow} = 
+\frac{1}{\sqrt{2}}
+\begin{pmatrix}
+    0 & 1 & 0 \\
+    0 & 0 & -1 \\
+    0 & 0 & 0
+\end{pmatrix}
+\quad,\quad
+T^{\downarrow} = 
+\frac{1}{\sqrt{2}}
+\begin{pmatrix}
+    0 & 0 & 0 \\
+    1 & 0 & 0 \\
+    0 & 1 & 0
+\end{pmatrix}
+\]
+With the MPS representation of the state, the density matrix can then be written as an MPO
+\[
+\rho = \ket{\psi}\bra{\psi} = \tTr\lr{\cdots \hat{T}_1\hat{T}_2\hat{T}_3 \cdots}
+\]
+where each $\hat{T}_i$, defined as
+\[
+\hat{T}_i \equiv \ket{T_i}\otimes \bra{T_i} = \sum_{\sigma_i\sigma'_i} \lrm{T^{\sigma_i}\otimes \lr{T^{\sigma'_i}}^\dagger} \ket{\sigma_i}\bra{\sigma'_i}, 
+\]
+is a $\chi^2\times \chi^2$ matrix with operators as its elements.
+
+In the tensor-network representation, the reduced density matrix reads
+\begin{align}\label{eq:TN-RDM}
+\rho_A 
+= 
+\underbrace{
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (T1) at (1, 0.75) {\(T\)};
+        \draw (T1.north) -- +(0, 0.5);
+    \node[wtensor] (T2) at (2, 0.75) {\(T\)};
+        \draw (T2.north) -- +(0, 0.5);
+        \draw (T1.east) -- (T2.west);
+    \node[notensor] (dots1) at (3, 0.75) {\(\ldots\)};
+        \draw (T2.east) -- (dots1.west);
+    \node[wtensor] (T3) at (4, 0.75) {\(T\)};
+        \draw (T3.north) -- +(0, 0.5);
+        \draw (dots1.east) -- (T3.west);
+    %%%%%%%%%%%%%%%%%%%%%%
+    \node[wtensor] (T1conj) at (1, -0.75) {\(T\)};
+        \draw (T1conj.south) -- +(0, -0.5);
+    \node[wtensor] (T2conj) at (2, -0.75) {\(T\)};
+        \draw (T2conj.south) -- +(0, -0.5);
+        \draw (T1conj.east) -- (T2conj.west);
+    \node[notensor] (dots2) at (3, -0.75) {\(\ldots\)};
+        \draw (T2conj.east) -- (dots2.west);
+    \node[wtensor] (T3conj) at (4, -0.75) {\(T\)};
+        \draw (T3conj.south) -- +(0, -0.5);
+        \draw (dots2.east) -- (T3conj.west);
+    %%%%%%%%%%%%%%%%%%%%%%
+    \node[beadtensor, label={left}:\(\Lambda_L\)] (lambdaL) at (0.3,0) {};
+        \draw[rounded corners] (T1.west) -- (T1.west -| lambdaL.north) -- (lambdaL.north);
+        \draw[rounded corners] (T1conj.west) -- (T1conj.west -| lambdaL.south) -- (lambdaL.south);
+    \node[beadtensor, label={right}:\(\Lambda_R\)] (lambdaR) at (4+0.7,0) {};
+        \draw[rounded corners] (T3.east) -- (T3.east -| lambdaR.north) -- (lambdaR.north);
+        \draw[rounded corners] (T3conj.east) -- (T3conj.east -| lambdaR.south) -- (lambdaR.south);
+\end{tikzpicture}
+}_{\text{Subregion $A$}}
+&\equiv
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (OL) at (0,0) {\(O_L\)};
+        \draw (OL.north) -- +(0, 0.5);
+        \draw (OL.south) -- +(0, -0.5);
+    \node[wtensor] (O1) at (1,0) {\(O\)};
+        \draw (O1.north) -- +(0, 0.5);
+        \draw (O1.south) -- +(0, -0.5);
+        \draw (OL.east) -- (O1.west);
+    \node[notensor] (dots) at (2,0) {\(\cdots\)};
+        \draw (O1.east) -- (dots.west);
+    \node[wtensor] (OR) at (3,0) {\(O_R\)};
+        \draw (OR.north) -- +(0, 0.5);
+        \draw (OR.south) -- +(0, -0.5);
+        \draw (dots.east) -- (OR.west);
+\end{tikzpicture} \nonumber \\
+&=
+\sum_{\lrg{a}}
+\lrm{O_L}_{a_0} \otimes \lrm{O}_{a_0,a_1} \otimes  \cdots \otimes \lrm{O_R}_{a_{N^A}}
+\end{align}
+where $\Lambda$ satisfies the self-consistent eigenvalue equation
+\[
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (T1) at (0, 0.75) {\(T\)};
+    \node[wtensor] (T1conj) at (0, -0.75) {\(T\)};
+    \node[beadtensor, label={right, text depth=}:\(\Lambda_R\)] (rho) at (0.75, 0) {};
+        \draw (T1.south) -- (T1conj.north);
+        \draw[rounded corners] (T1.east) -- (T1.east -| rho.north) -- (rho) -- (rho.south |- T1conj.east) -- (T1conj.east);
+        \draw (T1.west) -- +(-0.5, 0);
+        \draw (T1conj.west) -- +(-0.5, 0);
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (T1) at (0, 0.75) {};
+    \coordinate (T1conj) at (0, -0.75) {};
+    \node[beadtensor, label={right, text depth=}:\(\Lambda_R\)] (rho) at (0.75, 0) {};
+    \draw[rounded corners] (rho.north) -- (rho.north |- T1.east) -- +(-0.5, 0);
+    \draw[rounded corners] (rho.south) -- (rho.south |- T1conj.east) -- +(-0.5, 0);
+\end{tikzpicture}
+,
+\qquad
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (T1) at (0.75, 0.75) {\(T\)};
+    \node[wtensor] (T1conj) at (0.75, -0.75) {\(T\)};
+    \node[beadtensor, label={left, text depth=}:\(\Lambda_L\)] (rho) at (0, 0) {};
+    \draw (T1.south) -- (T1conj.north);
+    \draw[rounded corners] (T1.west) -- (T1.west -| rho.north) -- (rho) -- (rho.south |- T1conj.west) -- (T1conj.west);
+    \draw (T1.east) -- +(0.5, 0);
+    \draw (T1conj.east) -- +(0.5, 0);
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (T1) at (0, 0.75) {};
+    \coordinate (T1conj) at (0, -0.75) {};
+    \node[beadtensor, label={left, text depth=}:\(\Lambda_L\)] (rho) at (0.75, 0) {};
+    \draw[rounded corners] (rho.north) -- (rho.north |- T1.east) -- +(0.5, 0);
+    \draw[rounded corners] (rho.south) -- (rho.south |- T1conj.east) -- +(0.5, 0);
+\end{tikzpicture}
+,
+\qquad
+\braket{\psi}{\psi}
+=
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (T1) at (0, 0.75) {};
+    \coordinate (T1conj) at (0, -0.75) {};
+    \node[beadtensor, label={left, text depth=}:\(\Lambda_R\)] (rho_R) at (0, 0) {};
+    \node[beadtensor, label={right, text depth=}:\(\Lambda_L\)] (rho_L) at (1, 0) {};
+    \draw[rounded corners] (rho_R.north) -- (rho_R.north |- T1.east) -- +(0.5, 0);
+    \draw[rounded corners] (rho_R.south) -- (rho_R.south |- T1conj.east) -- +(0.5, 0);
+    \draw[rounded corners] (rho_L.north) -- (rho_L.north |- T1.east) -- +(-0.5, 0);
+    \draw[rounded corners] (rho_L.south) -- (rho_L.south |- T1conj.east) -- +(-0.5, 0);
+\end{tikzpicture}
+=
+1
+\]
+Although Eq.~\eqref{eq:TN-RDM} resembles the form of a separable state, we have to point out that each operator $\lrm{O}_{a,a'}$ is \textit{not} a density matrix. Therefore, the tensor network representation, at this stage, doesn't do much to diagnose separability.
+
+Consider a 2-qubit system. A possible decomposition of the density matrix can be graphically represented as follows,
+\begin{equation}\label{eq:rho-tensor-decompose}
+\rho
+=
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (L) at (0,1);
+    \coordinate (R) at (1,1);
+    \coordinate (Ls) at (0,1);
+    \coordinate (Rs) at (1,1);
+    \node[widetensor=2] (rho) at (0.5,0) {\(\rho\)};
+        \draw (rho.north -| L) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_1\)};
+        \draw (rho.north -| R) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_2\)};
+        \draw (rho.south -| Ls) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_1\)};
+        \draw (rho.south -| Rs) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_2\)};
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (O1) at (0,0) {\(O_1\)};
+    % \node[dnodetensor, label={above}:\(s\)] (sch) at (1,0) {};
+    \node[dtensor] (sch) at (1,0) {\(s\)};
+    \node[wtensor] (O2) at (2,0) {\(O_2\)};
+    \draw (O1.east) -- (sch) ;
+    \draw (sch) -- (O2.west) ;
+    \draw (O1.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_1\)} ;
+    \draw (O1.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_1\)};
+    \draw (O2.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_2\)};
+    \draw (O2.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_2\)};
+\end{tikzpicture}
+=
+\sum_{a} s_{a} [O_1]_a \otimes [O_2]_a
+\end{equation}
+Note that this decomposition \textbf{may not} be SVD. To make the result of Eq.~\eqref{eq:rho-tensor-decompose} resemble a separated state, we treat $\lrg{s_a}$ as a probability distribution\footnote{Remember, a valid probability distribution should satisfy (i) $s_a\geq 0$ and (ii) $\sum_a s_a = 1$.}, and we anticipate $[O_1]_a$ and $[O_2]_a$ to be density matrices. The reduced density matrix $\rho_1$ of the first qubit can be obtained by taking the partial trace over the second qubit,
+\[
+\rho_1 
+= \begin{tikzpicture}[tensornetwork]
+  \coordinate (rn) at (1.75,0.8);
+  \coordinate (rs) at (1.75,-0.8);
+  \coordinate (Rt) at (1,0.8);   % Top right corner above the node
+  \coordinate (Rb) at (1,-0.8);  % Bottom right corner below the node
+  \coordinate (L) at (0,1);
+  \coordinate (Ls) at (0,1);
+
+  \node [widetensor=2] (rho) at (0.5,0) {$\rho$};
+
+  % Left legs (uncontracted index \sigma_1 and \sigma'_1)
+  \draw (rho.north -| L) -- +(0, 0.5) node [left] {$\scriptstyle \sigma'_1$};
+  \draw (rho.south -| Ls) -- +(0, -0.5) node [left] {$\scriptstyle \sigma_1$};
+
+  % Partial trace with straight exits above and below the block
+  \draw [rounded corners=5pt] (rho.north -| Rt) -- (Rt) -- (rn) -- (rs) -- (Rb) -- (rho.south -| Rb);
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (L) at (0,1);
+    \coordinate (Ls) at (0,1);
+    \coordinate (rn) at (1+1.6,0.8);
+    \coordinate (rs) at (1+1.6,-0.8);
+    \coordinate (Rt) at (1+1,0.8);   % Top right corner above the node
+    \coordinate (Rb) at (1+1,-0.8);  % Bottom right corner below the node
+    \node[wtensor] (O1) at (0,0) {\(O_1\)};
+    \node[dtensor] (sch) at (1,0) {\(s\)};
+    \node[wtensor] (O2) at (2,0) {\(O_2\)};
+        \draw (O1.east) -- (sch);
+        \draw (sch) -- (O2.west) ;
+        \draw (O1.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_1\)} ;
+        \draw (O1.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_1\)};
+        %\draw (O2.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma_1\)};
+        %\draw (O2.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_2\)};
+
+        \draw[rounded corners] (O2.north) -- (Rt) -- (rn) -- (rs) -- (Rb) -- (O2.south);
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (O1) at (0,0) {\(O_1\)};
+    \node[dtensor] (sch) at (1,0) {\(s\)};
+    \node[beadtensor, label={right}:\(\lambda_2\)] (lam) at (1.75,0) {};
+        \draw (O1.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_1\)};
+        \draw (O1.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_1\)};
+        \draw (O1.east) -- (sch);
+        \draw (sch) -- (lam);
+\end{tikzpicture}
+\]
+Similarly, for $\rho_2$, we have
+\[\rho_2 = 
+\begin{tikzpicture}[tensornetwork]
+  \coordinate (ln) at (-0.75,0.75);
+  \coordinate (ls) at (-0.75,-0.75);
+  \coordinate (Lt) at (0,0.75);    % Top left corner above the node
+  \coordinate (Lb) at (0,-0.75);   % Bottom left corner below the node
+  \coordinate (L) at (0,1);
+  \coordinate (R) at (1,1);
+  \coordinate (Ls) at (0,1);
+  \coordinate (Rs) at (1,1);
+
+  \node [widetensor=2] (rho) at (0.5,0) {$\rho$};
+
+  % Right legs (uncontracted index \sigma_2 and \sigma'_2)
+  \draw (rho.north -| R) -- +(0, 0.5) node [left] {$\scriptstyle \sigma'_2$};
+  \draw (rho.south -| Rs) -- +(0, -0.5) node [left] {$\scriptstyle \sigma_2$};
+
+  % Partial trace on 1st qubit (connecting north-left pin to south-left pin)
+  \draw [rounded corners=5pt] (rho.north -| Lt) -- (Lt) -- (ln) -- (ls) -- (Lb) -- (rho.south -| Lb);
+\end{tikzpicture} = \begin{tikzpicture}[tensornetwork]
+  \coordinate (ln) at (-0.6,0.8);
+  \coordinate (ls) at (-0.6,-0.8);
+  \coordinate (Lt) at (0,0.8);    % Top left corner above the node
+  \coordinate (Lb) at (0,-0.8);   % Bottom left corner below the node
+
+  \node [wtensor] (O1) at (0,0) {$O_1$};
+  \node[dtensor] (sch) at (1,0) {\(s\)};
+  \node [wtensor] (O2) at (2,0) {$O_2$};
+
+  \draw (O1.east) -- (sch); 
+  \draw (sch) -- (O2.west);
+  \draw (O2.north) -- +(0, 0.5) node [left] {$\scriptstyle \sigma'_2$};
+  \draw (O2.south) -- +(0, -0.5) node [left] {$\scriptstyle \sigma_2$};
+
+  % Partial trace on 1st qubit
+  \draw [rounded corners=5pt] (O1.north) -- (Lt) -- (ln) -- (ls) -- (Lb) -- (O1.south);
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \node[wtensor] (O2) at (0,0) {\(O_2\)};
+    \node[dtensor] (sch) at (-1,0) {\(s\)};
+    \node[beadtensor, label={left}:\(\lambda_1\)] (lam) at (-1-0.75,0) {};
+        \draw (O2.north) -- +(0, 0.5) node[left]{\(\scriptstyle \sigma'_2\)};
+        \draw (O2.south) -- +(0, -0.5) node[left]{\(\scriptstyle \sigma_2\)};
+        \draw (lam) -- (sch); 
+        \draw (sch) -- (O2.west);
+\end{tikzpicture}
+\]
+We also have the constraint for $\lambda$ vectors derived from the normalization constraint for the density matrix
+\[
+\Tr\rho = 
+\begin{tikzpicture}[tensornetwork]
+    \node[beadtensor, label={left}:\(\lambda_1\)] (lam1) at (0,0) {};
+    \node[dtensor] (sch) at (1,0) {\(s\)};
+    \node[beadtensor, label={right}:\(\lambda_2\)] (lam2) at (2,0) {};
+        \draw (lam1) -- (sch) -- (lam2);
+\end{tikzpicture}
+=
+1
+\]
+If such a state is \textit{genuinely entangled}, then there does \textbf{not} exist a decomposition Eq.~\eqref{eq:rho-tensor-decompose} in which both operators $[O_1]_a$ and $[O_2]_a$ are valid density matrices and $\lrg{s_a}$ is a probability distribution. 
+
+If every $[O_1]_a$ and $[O_2]_a$ is a valid density matrix, then the normalization condition leads to the following constraints
+\[
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (ln) at (-0.6,0.8);
+    \coordinate (ls) at (-0.6,-0.8);
+    \coordinate (n) at (0,0.8);
+    \coordinate (s) at (0,-0.8);
+    \node[wtensor] (O1) at (0, 0) {\(O_1\)};
+        \draw[rounded corners] (O1.north) -- (n) -- (ln) -- (ls) -- (s) -- (O1.south);
+        \draw (O1.east) -- node[above, xshift=2pt, yshift=-4pt]{\(\scriptstyle a\)} +(0.5, 0) ;
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \node[beadtensor, label={left}:\(\lambda_1\)] (lam) at (0,0) {};
+        \draw (lam) -- node[above, xshift=2pt, yshift=-4pt]{\(\scriptstyle a\)} +(0.5, 0);
+\end{tikzpicture}
+= 1 \; \forall a
+\;,
+\qquad
+\begin{tikzpicture}[tensornetwork]
+    \coordinate (ln) at (0.6,0.8);
+    \coordinate (ls) at (0.6,-0.8);
+    \coordinate (n) at (0,0.8);
+    \coordinate (s) at (0,-0.8);
+    \node[wtensor] (O2) at (0, 0) {\(O_2\)};
+        \draw[rounded corners] (O2.north) -- (n) -- (ln) -- (ls) -- (s) -- (O2.south);
+        \draw (O2.west) -- node[above, xshift=-2pt, yshift=-4pt]{\(\scriptstyle a\)} +(-0.5, 0) ;
+\end{tikzpicture}
+=
+\begin{tikzpicture}[tensornetwork]
+    \node[beadtensor, label={right}:\(\lambda_2\)] (lam) at (0,0) {};
+        \draw (lam) -- node[above, xshift=-2pt, yshift=-4pt]{\(\scriptstyle a\)} +(-0.5, 0);
+\end{tikzpicture}
+= 1 \; \forall a
+\]
+
+\subsection{Isolated String Decomposition}
+Suppose that the density matrix Eq.~\eqref{eq:string-expansion} can be decomposed as follows
+\begin{equation}\label{eq:string-decomposition}
+    \varrho
+    =
+    \sum_{n} p_{n} \frac{1}{2^{\abs{\mrm{Sup}_n}}}
+    \lr{\mathds{1}_{\mrm{Sup}_n} + \frac{\anglelr{\Sigma_n}}{p_{n}}\Sigma_n} \otimes \frac{1}{2^{\abs{\overline{\mrm{Sup}_n}}}}\mathds{1}_{\overline{\mrm{Sup}_n}}
+\end{equation}
+Apparently, the operator $\frac{1}{2^{\abs{\overline{\mrm{Sup}_n}}}}\mathds{1}_{\overline{\mrm{Sup}_n}}$ is a valid density matrix. If we can further confirm that each preceding component $\frac{1}{2^{\abs{\mrm{Sup}_n}}}
+\lr{\mathds{1}_{A} + \frac{\anglelr{\Sigma_n}}{p_{n}}\Sigma_{n}}$ is also a valid density matrix, then we can prove that $\varrho$ is separable. To this end, we need to diagonalize the operator $\frac{\anglelr{\Sigma_n}}{p_{n}}\Sigma_{n}$ to see whether it contains eigenvalues less than $-1$. If there are such eigenvalues, the entire operator will possess negative eigenvalues, which is not allowed for a valid density matrix. Since $\Sigma_{n}$ is a $\mathbb{Z}_2$ operator that squares to one, the operator $\frac{\anglelr{\Sigma_n}}{p_{n}}\Sigma_{n}$ only possesses two distinct eigenvalues: $\pm \anglelr{\Sigma_n}/p_{n}$. Therefore, the criterion of Eq.~\eqref{eq:string-decomposition} takes the form of a biseparable state Eq.~\eqref{def:bisep} is $\abs{\anglelr{\Sigma_n}} \leq p_{n} \; \forall n $.
+Because the probability distribution $\lrg{p_n}$ can be adjusted artificially as long as the normalization condition $\sum_{{A}}p_{A}=1$ holds, the above condition can be relaxed to
+\begin{equation}\label{eq:string-decomp-condition}
+    \sum_{n}\abs{\anglelr{\Sigma_n}} \leq 1
+\end{equation}
+Note that $\mrm{Sup}_n$ does not necessarily need to be exactly the \textit{shape of the string}, i.e., the positions at which the Pauli operators are placed. It is a specific union of elementary subregions in the partition such that the string operator lies exclusively inside that region.
+
+\subsection{String-Bipartition Decomposition}
+The method introduced in the previous section is not suitable for situations where a \textit{global Pauli string} exists, which is supported on the entire system. Here, we discuss a more general decomposition of the density matrix. Consider the same density matrix Eq.~\eqref{eq:string-expansion}, we take a different decomposition
+\[
+\varrho 
+= 
+\sum_{k} p_k
+\frac{1}{2^{\abs{A_k}}}
+\lr{\mathds{1}_{A_k} + a_k\Sigma_k}
+\frac{1}{2^{\abs{\overline{A_k}}}}
+\lr{\mathds{1}_{\overline{A_k}} + \tilde{a}_k\tilde{\Sigma}_k}
+\]
+where $\Sigma_k$ is supported on $A_k$ and its counterpart $\tilde{\Sigma}_k$ is supported on $\overline{A_k}$. The counterpart of a Pauli string is not unique. Two different Pauli strings, $\Sigma_k$ and $\Sigma_{k'
+}$, may have the same counterpart $\tilde{\Sigma}_{k} = \tilde{\Sigma}_{k'}$. The number of \textit{basis pairs} $(\Sigma_k,\tilde{\Sigma}_k)$ and the corresponding coefficients $(a_k,\tilde{a}_k)$ depends on the number of elements of the probability distribution $\lrg{p_k}$.
+\[
+\varrho 
+=
+\frac{1}{2^{\abs{\Lambda}}}
+\lrm{
+\mathds{1}_{\Lambda}
++
+\sum_{k} p_k
+    \lr{
+    a_k \Sigma_{k}
+    +
+    \tilde{a}_k\tilde{\Sigma}_k
+    +
+    a_k\tilde{a}_k\Sigma_k\tilde{\Sigma}_k
+    }
+}
+\]
+
+\[
+\mrm{SD}(n) = \lrg{k \left| \Sigma_k\tilde{\Sigma}_k = \Sigma_n\right.}
+\]
+It is worth noticing that two different SD sets do not have an intersection,
+\[
+\mrm{SD}(n) \cap \mrm{SD}(n') = \varnothing.
+\]
+If a label $k$ belongs to both sets, then it is implied that $\Sigma_{n'} = \Sigma_k\tilde{\Sigma}_k = \Sigma_n$. This contradicts the assumption that the two strings $\Sigma_n$ and $\Sigma_{n'}$ are distinct.
+\[
+\anglelr{\Sigma_n} = p_na_n + p_{\overline{n}}\tilde{a}_{\overline{n}} 
++ 
+\sum_{k\in \mrm{SD}(n)}p_ka_k\tilde{a}_k
+\]
+$\Sigma_{\overline{n}} = \tilde{\Sigma}_n$
+
+\begin{equation}\label{eq:string-bipart-condition}
+    \abs{a_k} \leq 1 \;,\; \abs{\tilde{a}_k} \leq 1
+\end{equation}
+
+\begin{align*}
+    \abs{\anglelr{\Sigma_n}} 
+    &= 
+    \abs{
+        p_na_n 
+        + 
+        p_{\overline{n}}\tilde{a}_{\overline{n}} 
+        + 
+        \sum_{k\in \mrm{SD}(n)}p_ka_k\tilde{a}_k
+    } \\
+    &\leq
+    p_n\abs{a_n}
+    +
+    p_{\overline{n}}\abs{\tilde{a}_{\overline{n}} } 
+    +
+    \abs{
+    \sum_{k\in \mrm{SD}(n)}p_ka_k\tilde{a}_k
+    } \\
+    &\leq 
+    p_n\abs{a_n}
+    +
+    p_{\overline{n}}\abs{\tilde{a}_{\overline{n}} } 
+    +
+    \sum_{k\in \mrm{SD}(n)}p_k
+    \abs{a_k}\abs{\tilde{a}_k} 
+\end{align*}
+Combining the conditions in \eqref{eq:string-bipart-condition} and the above inequality leads to the following relaxed relation
+\begin{equation}\label{eq:string-bipart-relax-condition}
+    \sum_{n}\abs{\anglelr{\Sigma_n}} \leq \sum_n p_n + \sum_{\overline{n}} p_{\overline{n}} + \sum_{n}\sum_{k\in\mrm{SD}(n)} p_k \leq 3
+\end{equation}
+
+
+\section{Biseparability in the Kitaev Model}
+We start with a subsystem containing only two adjoint edges in an infinitely large Kitaev model. The density matrix, according to our work~\cite{wang2026exactorganizationdensitymatrices}, reads as
+\begin{equation}\label{eq:kitaev-3spin}
+    \varrho = \frac{1}{2^{3}}\lr{\mathds{1}+\anglelr{\sigma^x_1\sigma^x_2}\sigma^x_1\sigma^x_2 + \anglelr{\sigma^y_3\sigma^y_2}\sigma^y_3\sigma^y_2} 
+    =: 
+    \frac{1}{8}\lr{\mathds{1} + x\sigma^x_1\sigma^x_2 + y\sigma^y_3\sigma^y_2}
+\end{equation}
+The density matrix Eq.~\eqref{eq:kitaev-3spin} is fully separable with respect to the micropartition. Define components
+\[
+\begin{aligned}
+    & \rho_1(s_1) = \frac{1}{2}\lr{\mathds{1}_1 + s_1 \sigma_1^x} \\
+    & \rho_3(s_3) = \frac{1}{2}\lr{\mathds{1}_3 + s_3 \sigma_3^y} \\
+    & \rho_2(s_1,s_3) = \frac{1}{2}\lr{\mathds{1}_2 + s_1 x \sigma_2^x + s_3 y \sigma_2^y} 
+\end{aligned}
+\]
+where $s_1,s_3 = \pm1$ are sign factors, then the density matrix can be expressed in the following fully separated form
+\begin{equation}\label{eq:kitaev-spin3-micropartition}
+    \frac{1}{8}\lr{\mathds{1} + x\sigma^x_1\sigma^x_2 + y\sigma^y_3\sigma^y_2}
+    =
+    \sum_{s_1,s_3 = \pm}\frac{1}{4}\rho_1(s_1)\otimes \rho_2(s_1, s_3) \otimes \rho_3(s_3)
+\end{equation}
+where we have used the tricks that the sum $\sum_{s_i,s_j=\pm 1}s_is_j = 0$ vanishes and the other type $\sum_{s_i,s_j}s_i^2 = 4$ survives.
+
+Criterion
+\[
+x^2 + y^2 \leq 1
+\]
+
+\subsection{Block-Diagonalized Structure and Separability}
+
+\[
+\frac{1}{d}\bigoplus_{n=1}^{d}\varrho^F = \sum_{k} p_k \ket{\psi^{\mrm{bsp}}_k} \bra{\psi^{\mrm{bsp}}_k}
+\]
+Are there any constraints on the validity of this equation? What would the constraint look like?
+
