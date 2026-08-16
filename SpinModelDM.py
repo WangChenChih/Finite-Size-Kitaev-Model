@@ -29,7 +29,15 @@ class SpinSystem:
         self.height = int(height)
         self.N = int(width*height) # total number of sites
         self.dim = int(2**(width*height)) # 2^N, the dimenIon of the total Hilbert space
-        self.num_total_config = int(comb(self.N, int(self.N/2)))
+
+        self._too_large = False
+        if self.N > 7145:
+            self._too_large = True
+
+        if not self._too_large:
+            self.num_total_config = int(comb(self.N, int(self.N/2)))
+        else:
+            self.num_total_config = None
         
         self._Jx = Jx
         self._Jy = Jy
@@ -37,6 +45,8 @@ class SpinSystem:
 
         self._CoeTable_loaded = False   # if the CoeTable has been loaded, then keep it to avoid repleatedly loeading it again and again.
         self._CoeTable = None
+
+        self.approx_bound = None
 
         self.I = sp.identity(2, format="csr")
         self.X = np.array([[0,1],[1,0]], dtype = np.complex64)
@@ -56,6 +66,7 @@ class SpinSystem:
         if not os.path.isdir(self.datapath):
             self.calculate_CorrTable()
         self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
+        self.approx_bound = None
         return
     
     @property
@@ -67,6 +78,7 @@ class SpinSystem:
         if not os.path.isdir(self.datapath):
             self.calculate_CorrTable()
         self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
+        self.approx_bound = None
         return
     
     @property
@@ -78,6 +90,7 @@ class SpinSystem:
         if not os.path.isdir(self.datapath):
             self.calculate_CorrTable()
         self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
+        self.approx_bound = None
         return
     
     @property
@@ -125,13 +138,14 @@ class SpinSystem:
         Jy = self.Jy
         return 2*(Jx*np.sin(2*np.pi*k2) - Jy*np.sin(2*np.pi*(k1 - k2)))
     
-    def corr_init(self, na:int, nb:int)->float:
+    def corr_func_continue(self, ra:int, rb:int)->float:
         """
-        Two-points correlation function <-icc>. Notice the existance of the imaginary number -i
+        `ra = [xa, ya]` and `rb = [xb, yb]` are corrdinate
+        Return the two-points correlation function <-icc>. Notice the existance of the imaginary number -i
         This function is valid only for PBC
         """
-        xa, ya, mua = self.dictionary_n_to_c(label=na) 
-        xb, yb, mub = self.dictionary_n_to_c(label=nb)
+        [xa, ya] = ra
+        [xb, yb] = rb
         dx, dy = xb - xa, yb - ya 
         corr_fun = 0
         for nx in range(int(self.width/2)):
@@ -145,6 +159,30 @@ class SpinSystem:
                 else:
                     corr_fun += (R*np.cos(phase) + I*np.sin(phase)) / s
         return (2/self.N) * corr_fun
+
+    def corr_engine(self, na:int, nb:int)->float:
+        """
+        Two-points correlation function <-icc>. Notice the existance of the imaginary number -i
+        This function is valid only for PBC
+        """
+        if na%2==1 and nb%2==0:
+            xa, ya, mua = self.dictionary_n_to_c(label=na) 
+            xb, yb, mub = self.dictionary_n_to_c(label=nb)
+            dx, dy = xb - xa, yb - ya 
+            corr_fun = 0
+            for nx in range(int(self.width/2)):
+                for ny in range(self.height):
+                    k1 = nx / (self.width/2)
+                    k2 = ny / self.height
+                    R, I, s = self.Rk(k1=k1, k2=k2), self.Ik(k1=k1, k2=k2), self.sk(k1=k1, k2=k2)
+                    phase = 2*np.pi*(k1*dx + k2*dy)
+                    if s == 0:  # avoid divided by zero
+                        pass
+                    else:
+                        corr_fun += (R*np.cos(phase) + I*np.sin(phase)) / s
+            return (2/self.N) * corr_fun
+        else:   # the condition of na, nb is not satisfied
+            return 0
     
     def calculate_CorrTable(self):
         print('\033[34mCreating CorrTable\033[0m')
@@ -154,13 +192,13 @@ class SpinSystem:
             if n%2 == 0:    # BB pairing is always zero
                 continue
 
-            CorrTable[n] = self.corr_init(na=n, nb=0)
+            CorrTable[n] = self.corr_engine(na=n, nb=0)
         
         os.makedirs(name=self.datapath, exist_ok=True)
         with open(self.datapath  + '/' + "CorrTable.json", "w") as file:
             json.dump(CorrTable, file)  
         print('\033[34mCorrTable creation complete\033[0m')
-        return
+        return  CorrTable
     
     def corr(self, na:int, nb:int, update:bool=False)->float:
         """
@@ -183,7 +221,7 @@ class SpinSystem:
             return CorrTable["%d" % dn] 
         else:
             self.calculate_CorrTable()
-            return self.corr_init(na=na, nb=nb)
+            return self.corr_engine(na=na, nb=nb)
     
     def Coefficient_engine(self, setA:list, setB:list)->float:
         '''
@@ -215,22 +253,106 @@ class SpinSystem:
                         corr_matrix[i,j] = self.corr(na=setA[i], nb=setB[j])   
                 return np.linalg.det(corr_matrix)
 
-    def calculate_CoefficientTable(self):
-        print('\033[34mCreating coefficient table for Jx=%.3f, Jy=%.3f, Jz=%.3f\033[0m' % (self.Jx, self.Jy, self.Jz))
-        CoeTableDict = {}
-        progress = 1
-        for D in range(self.num_total_config):   # there are \binom(N, N/2) good configurations in total
-            [setA, setB] = number_to_config(N=self.N, number=D)
-            CoeTableDict[D] = self.Coefficient_engine(setA=setA, setB=setB)
+    def calculate_CoefficientTable(self, update:bool=False, standard:bool=False)->dict:
+        """
+        {config: coefficient}
+        `standard` means outputing the standard table: Jx=Jy=Jz=1 
+        """
+        if not standard:
+            path = self.datapath
+        else:
+            path = "data/w_%d_h_%d/Jx_%.3f_Jy_%.3f_Jz_%.3f" % (self.width, self.height, 1, 1, 1)
 
-            if int(10 * D / self.num_total_config) >= progress:
-                print('\033[34mProgress: %d/10\033[0m' % (progress))
-                progress += 1
+        if not os.path.isfile(path + '/CoeTable.json') or update:
+            print('\033[34mCreating coefficient table for Jx=%.3f, Jy=%.3f, Jz=%.3f\033[0m' % (self.Jx, self.Jy, self.Jz))
 
-        os.makedirs(self.datapath, exist_ok=True)
-        with open(self.datapath + '/CoeTable.json', 'w') as file:
-            json.dump(CoeTableDict, file)
-        return None
+            CoeTableDict = {}
+            progress = 1
+            for D in range(self.num_total_config):   # there are \binom(N, N/2) good configurations in total
+                [setA, setB] = number_to_config(N=self.N, number=D)
+                CoeTableDict[D] = self.Coefficient_engine(setA=setA, setB=setB)
+
+                if int(10 * D / self.num_total_config) >= progress:
+                    print('\033[34mProgress: %d/10\033[0m' % (progress))
+                    progress += 1
+
+            os.makedirs(path, exist_ok=True)
+            with open(path + '/CoeTable.json', 'w') as file:
+                json.dump(CoeTableDict, file)
+        else:
+            with open(path + '/CoeTable.json', 'r') as file:
+                CoeTableDict = json.load(file)
+
+        return CoeTableDict
+
+    def calculate_CoefficientTable_approx(self, update:bool=False, lazy:bool=False)->dict:
+        """
+        Upon observing the plotted curve, one gets an intuition that the most important terms are those located at both tails.
+        If one choose the `lazy` mode, the function will only compute one of the tails, and treat the other tail as a copy.
+        """
+        if update:
+            self.approx_bound = None
+
+        if lazy:
+            filename = 'CoeTable_approx_lazy.json'
+        else:
+            filename = 'CoeTable_approx.json'
+        if not os.path.isfile(self.datapath + '/' + filename) or update:
+            print('\033[34mCreating approximate coefficient table for Jx=%.3f, Jy=%.3f, Jz=%.3f\033[0m' % (self.Jx, self.Jy, self.Jz))
+
+            ### find the most important endpoint configurations
+            if self.approx_bound == None:
+                CoeTableDict_standard = self.calculate_CoefficientTable(standard=True)  # We choose one table as the standard. It is no need to calculate the standard table everytime.
+                coe_list = np.array([CoeTableDict_standard['%d'%n] for n in np.arange(self.num_total_config)])
+                sorted_index = np.argsort(coe_list)
+                sorted_coe_array = coe_list[sorted_index]
+
+                ## use sumrule normalization condition as an error indicator
+                err = 1 # a random large number that is larger than the tolerance 0.01
+                sum = 0
+                bound = 0   # coetable[-bound:] are the most important configs
+                while err > 0.01:
+                    if lazy:
+                        sum += 2 * sorted_coe_array[-bound-1]**2   # consider only one tail
+                    else:
+                        sum += sorted_coe_array[bound]**2 + sorted_coe_array[-bound-1]**2  
+                    err = 1 - sum /2**(self.N/2)   
+                    bound += 1
+                    # print(f'err = {err}')
+                self.approx_bound = bound
+
+            ### create the approximate table
+            CoeTableDict_approx = {}
+            progress = 1
+            counter = 0
+            if lazy:
+                index_range = sorted_index[-self.approx_bound:]
+            else:
+                index_range = np.hstack((sorted_index[:self.approx_bound], 
+                                        sorted_index[-self.approx_bound:]))
+            for index in index_range:
+                index = int(index)
+                setA, setB = number_to_config(N=self.N, number=index)
+                CoeTableDict_approx[index] = self.Coefficient_engine(setA=setA, setB=setB)
+
+                ## progree report
+                if lazy:
+                    total = self.approx_bound       # only one of the tails is considered
+                else:
+                    total = 2 * self.approx_bound   # both two tails are considered
+                if int(10 * counter / total) >= progress:
+                    print('\033[34mProgress: %d/10\033[0m' % (progress))
+                    progress += 1
+                counter += 1
+
+            os.makedirs(self.datapath, exist_ok=True)
+            with open(self.datapath + '/' + filename, 'w') as file:
+                json.dump(CoeTableDict_approx, file)
+        else:
+            with open(self.datapath + '/' + filename, 'r') as file:
+                CoeTableDict_approx = json.load(file)
+                
+        return CoeTableDict_approx
 
     def Coefficient(self, num_config)->float:
         '''
@@ -1182,53 +1304,47 @@ class SpinSystem:
 
     ################### quantum magic ###################
 
-    def norm_cond_test(self)->float:
-        value = 0
-        for D in range(self.num_total_config):   
-            coe = self.Coefficient(num_config=D)
-            # print('\033[34mProgress Report: Configuration %d\033[0m' % D)
-            value += coe**2
-        return value / 2**(self.N/2)
+    def norm_cond_test(self, approximate:bool=False, 
+                            update:bool=False,
+                            lazy:bool = False)->float:
+        if approximate:
+            if lazy:
+                return 2 * sum(np.array(list(self.calculate_CoefficientTable_approx(update=update, lazy=True).values())) ** 2) / 2**(self.N/2)  # The factor 2 is due to the approximation
+            else:
+                return sum(np.array(list(self.calculate_CoefficientTable_approx(update=update).values())) ** 2) / 2**(self.N/2)  
+        else:
+            return sum(np.array(list(self.calculate_CoefficientTable(update=update).values()))**2) / 2**(self.N/2)
 
-    def stab_renyi_entropy(self, alpha)->np.ndarray:
+    def stab_renyi_entropy(self, alpha:int, 
+                                approximate:bool=False, 
+                                update:bool=False,
+                                lazy:bool = False)->np.ndarray:
         """
         Compute the alpha-stabilizer Renyi entropy of the Kitaev ground state
         M_alpha = (1-alpha)^{-1} ln( 2^{-N/2} * sum_{[D]} C_D^{2*alpha})
         """  
-
-        if alpha == 1:
-            progress = 1
-            entropy = 0 
-            for D in range(self.num_total_config):
-
-                coe = self.Coefficient(num_config=D)
-
-                if int(10 * D / self.num_total_config) >= progress:
-                    # print('\033[34mProgress: %d/10\033[0m' % (progress))
-                    progress += 1
-
-                if coe == 0:
-                    pass
-                else:
-                    entropy += coe**2 * np.log(coe**2)
-            #print('\033[34mEntropy calculation complete\033[0m')
-            return  -2**(-self.N/2) * entropy
+        if approximate:
+            coe_array = np.array(list(self.calculate_CoefficientTable_approx(update=update, lazy=lazy).values()))
         else:
-            exp_entropy = 0 # the function inside the log, i.e., 2^{-N/2} * sum_{[D]} C_D^{2*alpha}
-            progress = 1
-            for D in range(self.num_total_config):
+            coe_array = np.array(list(self.calculate_CoefficientTable(update=update).values()))
+        if alpha == 1:
+            coe_array_finite = []
+            for index in range(len(coe_array)):
+                if coe_array[index] != 0:
+                    coe_array_finite.append(coe_array[index])
+            coe_array_finite = np.array(coe_array_finite)
 
-                coe = self.Coefficient(num_config=D)
+            if lazy:
+                return - 2 * float(coe_array_finite**2 @ np.log(coe_array_finite**2)) / 2**(self.N/2)
+            else:
+                return - float(coe_array_finite**2 @ np.log(coe_array_finite**2)) / 2**(self.N/2)
+        else:
+            if lazy:
+                return  (1-alpha)**(-1) * np.log( 2 * np.sum(coe_array**(2*alpha)) / 2**(self.N/2) )
+            else:
+                return  (1-alpha)**(-1) * np.log( np.sum(coe_array**(2*alpha)) / 2**(self.N/2) )
 
-                if int(10 * D / self.num_total_config) >= progress:
-                    # print('\033[34mProgress: %d/10\033[0m' % (progress))
-                    progress += 1
-
-                exp_entropy += coe**(2*alpha)
-                
-            exp_entropy = 2**(-self.N/2) * exp_entropy
-            #print('\033[34mEntropy calculation complete\033[0m')
-            return  (1-alpha)**(-1) * np.log(exp_entropy)
+            
 
 ################################## extra functions ##################################
 
@@ -1416,3 +1532,9 @@ def number_to_config(N, number, one_indexed=True):
     S1 = [U1[i] for i in _comb_unrank(M, k, r1)]
     S2 = [U2[i] for i in _comb_unrank(M, k, r2)]
     return S1, S2
+
+def find_key(dictionary:dict, target)->str:
+    """
+    Find the parent key of the target value.
+    """
+    return  next((k for k, v in dictionary.items() if v == target), None)
