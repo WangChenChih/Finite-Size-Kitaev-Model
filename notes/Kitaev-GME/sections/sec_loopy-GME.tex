@@ -300,10 +300,57 @@ The definition of fully decomposable witnesses can be used to reformulate the ge
 
 \section{Deconfined Gauge and Loopy Entanglement Pattern}
 
+\[
+\rho
+=
+\frac{1}{2^{\abs{A} + \abs{B}}} \sum_{\mathfrak{D}\in A\cup B}  \anglelr{\mathsf{S}_\mathfrak{D}}\mathsf{S}_\mathfrak{D}
+\]
+where $\mathsf{S}$ is an element of the Pauli group.
+\[
+\rho_A\otimes\rho_B = 
+\lr{
+\frac{1}{2^{\abs{A}}}
+\sum_{\mathfrak{D}\subset A}  \anglelr{\mathsf{S}_\mathfrak{D}}\mathsf{S}_\mathfrak{D}
+}
+\lr{
+\frac{1}{2^{\abs{B}}}
+\sum_{\mathfrak{D}\subset B}  \anglelr{\mathsf{S}_\mathfrak{D}}\mathsf{S}_\mathfrak{D}
+}
+=
+\frac{1}{2^{\abs{A}+\abs{B}}}
+\sum_{\mathfrak{D}\subset A}
+\sum_{\mathfrak{D}'\subset B}
+\anglelr{\mathsf{S}_\mathfrak{D}}
+\anglelr{\mathsf{S}_{\mathfrak{D}'}} \mathsf{S}_{\mathfrak{D}\cup\mathfrak{D}'}
+\]
+\begin{align}\label{eq:corr-op}
+    \mathcal{Q}_{\mrm{corr}}
+    &:=
+    \frac{1}{2^{\abs{A}+\abs{B}}}
+    \sum_{\mathfrak{D}\subset A}
+    \sum_{\mathfrak{D}'\subset B}
+    \lr{
+    \anglelr{\mathsf{S_{\mathfrak{D}} \mathsf{S}_{\mathfrak{D}'}}} 
+    -
+    \anglelr{\mathsf{S}_{\mathfrak{D}}} \anglelr{\mathsf{S}_{\mathfrak{D}'}}
+    }
+    \mathsf{S}_{\mathfrak{D}}\otimes \mathsf{S}_{\mathfrak{D}'} \nonumber\\
+    &\equiv
+    \frac{1}{2^{\abs{A} + \abs{B}}}
+    \sum_{\mathfrak{D}\subset A}
+    \sum_{\mathfrak{D}'\subset B}
+    \mrm{Cor}(\mathfrak{D},\mathfrak{D}') \mathsf{S}_{\mathfrak{D}}\otimes \mathsf{S}_{\mathfrak{D}'}
+\end{align}
+\begin{equation}
+    \rho = \rho_A\otimes\rho_B + \mathcal{Q}_{\mrm{corr}}
+\end{equation}
+The correlation $\mathcal{Q}_{\mrm{corr}}$ determines the entanglement. If the supports of the two Pauli strings are spatially distant, then the two string operators will be nearly decoupled $\anglelr{\mathsf{S}_1\mathsf{S}_2} \approx \anglelr{\mathsf{S}_1}\anglelr{\mathsf{S}_2}$, and so the correlation vanishes. This argument implies that the correlation operator $\mathcal{Q}_{\mrm{corr}}$ is dominated by pairs of Pauli strings from the distinct subregions that are close to each other. In other words, \textbf{the entanglement is governed by the correlations among spins near the boundary of the partition}, which is the origin of the area-law scaling of the entanglement. This physical picture also predicts the condition for the \textbf{topological entanglement}, which arises from a non-local correlation, such as the Wilson loop. This kind of operator is non-vanishing even if the support spans a relatively large region, especially when the support forms a \textbf{closed loop}. 
+
+Suppose the correlation operator is proportional to a single Pauli string
 \begin{equation}
     \rho = \rho_1\otimes\rho_2 + c\mathsf{S}
 \end{equation}
-where $\mathsf{S}$ is an element of the Pauli group. The density matrix must satisfy
+The density matrix must satisfy
 \[
 \Tr\rho = 1,\; \rho >0,\; \rho^\dagger = \rho
 \]
@@ -320,7 +367,9 @@ If $\rho$ is separable with respect to $1|2$, then $\rho^{T_1} \geq 0$, which me
 =
 \lambda_{\mrm{min}}(\rho_1) \lambda_{\mrm{min}}(\rho_2)
 \]
-The new state $\rho$ is then genuinely entangled if the coefficient $c = \anglelr{\mathsf{S}}$ exceeds the limit. This implies an intuitive physical picture: The reduced density matrices of the subregions set an upper bound on the expectation value of string operators supported on the entire region beyond which the overall state must be genuinely entangled.
+The new state $\rho$ is then genuinely entangled if the coefficient $c$ representing the correlation exceeds the limit. This implies an intuitive physical picture: The reduced density matrices of the subregions set an upper bound on the expectation value of string operators supported on the entire region beyond which the overall state must be genuinely entangled. 
+
+\textbf{\alert{However, the negativity does not provide a new condition because it is completely equivalent to the positivity condition $\rho > 0$. If the resulting state $\rho$ is a valid density matrix, then its partial trace $\rho^{T_1}$ is automatically positive semidefinite. }}
 
 \[
 \rho_{\de\Gamma}
@@ -380,6 +429,79 @@ where
 \[
 \gamma \equiv \ln 2 - \frac{N}{\abs{\de\Gamma}}\ln\lr{1 - \frac{\abs{\de\Gamma}}{N}\chi} \approx \ln2 - \ln\lr{1 - \chi} = \ln\lr{\frac{2}{1 - \chi}}
 \]
+
+The Kitaev model is an extreme case whose 1-form Wilson symmetry is exact, so the expectation value of the Wilson loop operator is exactly unity. In this case, the smallest eigenvalue of the reduced density matrix is zero, meaning that the effective dimension of the entanglement spectrum is reduced by the 1-form symmetry projector $\lr{\mathds{1} + W_{\de\Gamma}}/2$. 
+
+Before the two arcs $\de\Gamma_L$ and $\de\Gamma_R$ get connected to form the thin annulus $\de\Gamma$, each arc contains no loop. After being connected, the resulting density matrix becomes
+\[
+\rho = 
+\lr{\frac{\mathds{1} + W_{\de\Gamma}}{2}}
+\lr{
+2\rho_L\otimes\rho_R
++
+\text{others}
+}
+\]
+The partial transport with respect to the left arc is
+\[
+\rho^{T_L}
+=
+\lr{\frac{\mathds{1} + W_{\de\Gamma}^{T_L}}{2}}
+\lr{
+2\rho_L^T\otimes\rho_R
++
+\text{others}^{T_L}
+}
+\]
+where we have utilized the property of Pauli strings that $\mathsf{S}^T = \lr{\mathsf{S}^\dagger}^* = \mathsf{S}^* \propto \mathsf{S}$ up to a sign. After taking the partial transpose, the loop projector remains a loop projector, so it does not affect the spectrum of $\rho^{T_L}$. This observation implies that \textbf{the previous intuition is not accurate}. In the Kitaev model, it is actually the operators spanning the two arcs that contribute to the negativity of the reduced density matrix of the resulting annulus.
+
+\alert{However, we need to be careful about several subtleties of the above arguments.} In the above calculation, I trivially stated that $\lr{W\Sigma}^{T_L} = W^{T_L}\Sigma^{T_L}$, but this in general not true. If we separate the string and plaquette operators into substrings on the two sides of the bipartition, then 
+\[
+W\Sigma = \lr{W_L\Sigma_L}\otimes\lr{W_R\Sigma_R}
+\]
+The partial transpose with respect to the left-hand side is 
+\[
+\lr{W\Sigma}^{T_L} = \lr{\Sigma_L^T W_L^T} \otimes \lr{W_R\Sigma_R}
+\]
+\textbf{The above result is equal to $W^{T_L}\Sigma^{T_L}$ only when $[\Sigma_L, W_L] = 0$, but this identity is not guaranteed}, although $[W,\Sigma] = 0$.
+\[
+\rho = 
+C\lr{\mathds{1} + W} \sum_{[\mathfrak{D}]}\mathfrak{C}_\mathfrak{D} \Sigma_\mathfrak{D}
+\]
+
+\[
+\rho^{T_L}
+=
+C
+\lr{\mathds{1} + W^{T_L}} \sum_{[\mathfrak{D}] \in T_+}\mathfrak{C}_\mathfrak{D} \Sigma_\mathfrak{D}^{T_L}
++
+C
+\lr{\mathds{1} - W^{T_L}} \sum_{[\mathfrak{D}] \in T_-} \mathfrak{C}_\mathfrak{D} \Sigma_\mathfrak{D}^{T_L}
+\]
+
+\[
+\de\Gamma_L, \de\Gamma_R \subset T_+ ,\qquad T_- = \lrg{\text{crossing terms (odd number of strings)}}
+\]
+
+\[
+\Sigma_{\mathfrak{D}}^T
+=
+\lr{
+\prod_{\anglelr{ij}\in\mathfrak{D}}
+\dimer{i}{j}
+}^*
+=\Sigma_{\mathfrak{D}}
+\]
+
+% \[
+% \rho^{T_L}
+% =
+% C
+% \lr{\mathds{1} + W^{T_L}} \sum_{[\mathfrak{D}] \in T_+}\mathfrak{C}_\mathfrak{D} \Sigma_\mathfrak{D}
+% +
+% C
+% \lr{\mathds{1} - W^{T_L}} \sum_{[\mathfrak{D}] \in T_-} \mathfrak{C}_\mathfrak{D} \Sigma_\mathfrak{D}^{T_L}
+% \]
 
 Consider two concentric annuli
 \[
@@ -694,6 +816,7 @@ where
 \[
 P_L = Z_1Z_3Z_4Z_6 \;,\; P_R = Z_2Z_4Z_5Z_7 \;,\; P_LP_R = Z_1Z_2Z_3Z_5Z_6Z_7
 \]
+However, because the density matrix consists of commuting Pauli strings whose transpose acts like the identity, the eigenvalue spectrum of its partial trace remains intact. Therefore, the negativity with respect to an arbitrary bipartition is zero, implying that the state is \textbf{not genuinely entangled}. 
 
 \subsection{Negativity for Characterizing Topological Order}
 
