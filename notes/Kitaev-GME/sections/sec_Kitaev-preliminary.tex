@@ -117,7 +117,7 @@ The correlation functions can be calculated more easily in the normal fermion la
 \]
 And the ground state is 
 \[
-\ket{\psi} = A\exp\lr{\sum_{k\in\mrm{HBZ}}g_k\gamma^\dagger_k\gamma^\dagger_{-k}}
+\ket{\psi} = A\exp\lr{\sum_{k\in\mrm{HBZ}}g_k\gamma^\dagger_k\gamma^\dagger_{-k}} \ket{0}
 \]
 where 
 \[
@@ -137,12 +137,12 @@ and the fermionic commutation relations can give other two types of correlation 
 \left\{
 \begin{aligned}
 & \anglelr{\gamma_{\bo{k}}\gamma_{k'}^\dagger} = \delta_{kk'} - \anglelr{\gamma^\dagger_{k'}\gamma_{\bo{k}}} = u^2_k\delta_{kk'} = \frac{1}{2}\lr{1+\frac{R_{\bo{k}}}{\abs{s_{\bo{k}}}}}\delta_{kk'} \\
-& \anglelr{\gamma_{\bo{k}}^\dagger\gamma_{k'}^\dagger} = \anglelr{\gamma_{k'}\gamma_{\bo{k}}}^* = -i\mrm{sgn}(I_{k'})u_{k'}v_{k'}\delta_{k',-k} = i\mrm{sgn}(I_{k})u_{k}v_{k}\delta_{k,-k'} = \anglelr{\gamma_{\bo{k}}\gamma_{k'}}
+& \anglelr{\gamma_{\bo{k}}^\dagger\gamma_{k'}^\dagger} = \anglelr{\gamma_{k'}\gamma_{\bo{k}}}^* = -i\mrm{sgn}(I_{\bo{k}'})u_{\bo{k}'}v_{\bo{k}'}\delta_{\bo{k}',-\bo{k}} = i\mrm{sgn}(I_{k})u_{\bo{k}}v_{\bo{k}}\delta_{\bo{k},-\bo{k}'} = \anglelr{\gamma_{\bo{k}}\gamma_{\bo{k}'}} \delta_{\bo{k},-\bo{k}'}
 \end{aligned}
 \right.
 \]
 
-Here I list the explicit expression of $s_k$, $R_k$ and $I_k$ and other relevant quantities or functions. We start from 
+Here I list the explicit expressions for $s_k$, $R_k$, and $I_k$, and other relevant quantities or functions. We start from 
 \[
 s_k = 2\lr{J_x e^{ik\cdot \hat{\bo{n}}_1} + J_y e^{ik\cdot \hat{\bo{n}}_2} + J_z}
 \]
@@ -194,38 +194,133 @@ With these relations, we can start to compute the $c$-Majorana correlation funct
   \anglelr{\gamma_{\bo{k}}\gamma_{k}^\dagger} + 
   \anglelr{\gamma_{-\bo{k}}^\dagger\gamma_{-\bo{k}}}
   }e^{i\bo{k}\cdot\lr{\bo{x}-\bo{x'}}} \\
-  &= \frac{1}{N/2}\sum_{\bo{k}}\lr{1-\frac{R_{\bo{k}}}{\abs{s_{\bo{k}}}}}e^{i\bo{k}\cdot\lr{\bo{x}'-\bo{x}}} \\
-  &= \frac{1}{N/2}\sum_{\bo{k}}\lr{1-\frac{R_{\bo{k}}}{\abs{s_{\bo{k}}}}}\cos\lr{\bo{k}\cdot\lr{\bo{x}'-\bo{x}}} \in \mathbb{R}
+  &= \frac{1}{N/2}\sum_{\bo{k}} e^{i\bo{k}\cdot\lr{\bo{x}'-\bo{x}}} = \delta_{\bo{x}\bo{x}'}
 \end{align*}
-The imaginary part is an odd function in the momentum space, hence it vanishes after the integration. However, this implies that the Majorana correlation function is a real number, which is impossible since
-\[
-\anglelr{c_ic_j}^* = \anglelr{c_jc_i} = -\anglelr{c_ic_j}
-\]
-which must be an imaginary number unless $i=j$. So we conclude that
-\begin{equation}\label{correlationAA.e}
-  \anglelr{c_{\bo{x}A}c_{\bo{x'}A}} = \anglelr{c_{\bo{x}B}c_{\bo{x'}B}} = \delta_{\bo{x}\bo{x'}}
-\end{equation}
 
-
-As for $AB$-pairings, a similar calculation gives
+For $AB$-pairings, a similar calculation gives
 \begin{align*}
   \anglelr{c_{\bo{x}A}c_{\bo{x}'B}} &= \frac{i}{N/2}\sum_{\bo{k}}\lr{ \anglelr{-\gamma_{\bo{k}}\gamma_{-\bo{k}}} + \anglelr{\gamma_{-\bo{k}}^\dagger\gamma^\dagger_{k}} +
   \anglelr{\gamma_{\bo{k}}\gamma_{k}^\dagger} - 
   \anglelr{\gamma_{-\bo{k}}^\dagger\gamma_{-\bo{k}}}
   }e^{i\bo{k}\cdot\lr{\bo{x}-\bo{x'}}} \\
-  &= \frac{i}{N/2}\sum_{\bo{k}}\lr{\frac{R_{\bo{k}}}{\abs{s_{\bo{k}}}} - i\frac{I_k}{\abs{s_{\bo{k}}}}}e^{i\bo{k}\cdot\lr{\bo{x}'-\bo{x}}} = \frac{i}{N/2}\sum_{\bo{k}}\frac{s^*_{\bo{k}}}{\abs{s_{\bo{k}}}}e^{i\bo{k}\cdot\lr{\bo{x}'-\bo{x}}} 
+  &= \frac{i}{N/2}\sum_{\bo{k}}\lr{\frac{R_{\bo{k}}}{\abs{s_{\bo{k}}}} - i\frac{I_k}{\abs{s_{\bo{k}}}}}e^{i\bo{k}\cdot\lr{\bo{x}'-\bo{x}}} 
+  = \frac{i}{N/2}\sum_{\bo{k}}\frac{s^*_{\bo{k}}}{\abs{s_{\bo{k}}}}e^{i\bo{k}\cdot\lr{\bo{x}'-\bo{x}}} 
 \end{align*}
-This result is purely imaginary, and can be further simplified,
-\begin{equation}\label{eq:correlationAB}
+This result is purely imaginary and can be further simplified,
+\begin{align}\label{eq:correlationAB}
   \anglelr{-ic_{\bo{x}A}c_{\bo{x}'B}} 
-  = 
-  \frac{1}{N/2}\sum_{\bo{k}}\cos\lrm{\bo{k}\cdot\lr{\bo{x}'-\bo{x}} - \theta_{\bo{k}}} 
-  = 
+  &= 
+  \frac{1}{N/2}\sum_{\bo{k}}\cos\lrm{\bo{k}\cdot\lr{\bo{x}'-\bo{x}} - \theta_{\bo{k}}} \nonumber \\
+  &= 
   \frac{1}{N/2}
   \sum_{\bo{k}}
   \frac{1}{\abs{s_{\bo{k}}}}\lrm{R_{\bo{k}} \cos\lr{\bo{k} \cdot \delta\bo{x}} + I_{\bo{k}}\sin\lr{\bo{k}\cdot\delta\bo{x}} }
-\end{equation}
+\end{align}
 where $s_{\bo{k}} = \abs{s_{\bo{k}}}e^{i\theta_{\bo{k}}}$. Notice that the above formulation is general and can be used directly in the case of finite systems.
+
+\subsection{Two-Points Correlation Functions with an External Magnetic Field}
+If a magnetic field is applied to the system, then the elementary excitations are given in Eq.~\eqref{eq:magnetic-field-elementary-excitation}, which satisfy 
+\[
+\left\{
+\begin{aligned}
+    & \anglelr{a^{\dagger}_{\bo{k}} a_{\bo{k}'}} 
+    \delta_{\bo{k}\bo{k}'} \\
+    & \anglelr{a_{\bo{k}} a_{\bo{k}'}} = \anglelr{a_{\bo{k}} a^{\dagger}_{\bo{k}'}} = 0
+\end{aligned}
+\right.
+\]
+Therefore, the $\gamma$-fermions can be represented in terms of the elementary excitations as follows,
+\[
+\begin{pmatrix}
+    \gamma_{\bo{k}} \\
+    \gamma^\dagger_{-\bo{k}} 
+\end{pmatrix} 
+=
+\begin{pmatrix}
+    u_{\bo{k}} a_{\bo{k}} + e^{-i\varphi_{\bo{k}}} v_k a_{-\bo{k}}^\dagger \\
+    e^{i\varphi_{\bo{k}}} v_k a_{\bo{k}} + u_{\bo{k}} a_{-\bo{k}}^\dagger
+\end{pmatrix}.
+\]
+
+\[
+\left\{
+\begin{aligned}
+    & \anglelr{\gamma_{\bo{k}}^\dagger \gamma_{\bo{k}'}}
+    =
+    u_{\bo{k}}^2 \delta_{\bo{k}\bo{k}'} 
+    =
+    \frac{1}{2}\lr{1 + \frac{R_{\bo{k}}}{\epsilon(\bo{k})} } \delta_{\bo{k}\bo{k}'} 
+    \\
+    & \anglelr{\gamma_{\bo{k}} \gamma_{\bo{k}'}^\dagger} 
+    = 
+    \frac{1}{2}\lr{1 - \frac{R_{\bo{k}}}{\epsilon(\bo{k})} } \delta_{\bo{k}\bo{k}'} \\
+    & \anglelr{\gamma_{\bo{k}} \gamma_{\bo{k}'}} = e^{-i\varphi_{\bo{k}}} v_{\bo{k}} u_{-\bo{k}} \delta_{\bo{k},-\bo{k}'}
+    =
+    \frac{\Delta_{\bo{k}} - iI_{\bo{k}} }{2\epsilon(\bo{k})} \delta_{\bo{k},-\bo{k}'} \\
+    & \anglelr{\gamma^\dagger_{\bo{k}} \gamma^\dagger_{\bo{k}'}} = \anglelr{\gamma_{\bo{k}'} \gamma_{\bo{k}}}^* = 
+    -\frac{\Delta_{\bo{k}} + iI_{\bo{k}} }{2\epsilon(\bo{k})} \delta_{\bo{k},-\bo{k}'}
+\end{aligned}
+\right.
+\]
+Note that $u_{-\bo{k}} = u_{\bo{k}}$.
+
+There are two types of two-point correlation functions. The first one is the pairing in the same sublattice.
+\begin{align*}
+  \anglelr{-ic_{\bo{x}A}c_{\bo{x}'A}} 
+  &= 
+  \frac{-i}{N/2}
+  \sum_{\bo{k}}\lr{ \anglelr{\gamma_{\bo{k}}\gamma_{-\bo{k}}} + \anglelr{\gamma_{-\bo{k}}^\dagger\gamma^\dagger_{k}} +
+  \anglelr{\gamma_{\bo{k}}\gamma_{\bo{k}}^\dagger} + 
+  \anglelr{\gamma_{-\bo{k}}^\dagger\gamma_{-\bo{k}}}
+  } e^{i\bo{k}\cdot\lr{\bo{x}-\bo{x'}}} \\
+  &= 
+  \frac{-i}{N/2}
+  \sum_{\bo{k}}
+  \lr{
+    1 + \frac{\Delta_{\bo{k}}}{\epsilon(\bo{k})}
+  } e^{i\bo{k}\cdot\lr{\bo{x}-\bo{x'}}}
+\end{align*}
+
+\begin{equation}\label{eq:AA-correlation-magnetic}
+   \anglelr{-ic_{\bo{x}A}c_{\bo{x}'A}} 
+   =
+   -i\delta_{\bo{x}\bo{x}'}
+   +
+   \frac{1}{N/2}
+  \sum_{\bo{k}}
+  \frac{\Delta_{\bo{k}}}{\epsilon(\bo{k})}
+  \sin\lr{\bo{k}\cdot\delta\bo{x}}
+\end{equation}
+
+\begin{align*}
+  \anglelr{-ic_{\bo{x}A}c_{\bo{x}'B}} 
+  &= 
+  \frac{1}{N/2}\sum_{\bo{k}}\lr{ -\anglelr{\gamma_{\bo{k}}\gamma_{-\bo{k}}} + \anglelr{\gamma_{-\bo{k}}^\dagger\gamma^\dagger_{k}} +
+  \anglelr{\gamma_{\bo{k}}\gamma_{k}^\dagger} - 
+  \anglelr{\gamma_{-\bo{k}}^\dagger\gamma_{-\bo{k}}}
+  }e^{i\bo{k}\cdot\lr{\bo{x}-\bo{x'}}} \\
+  &= 
+  \frac{1}{N/2} \sum_{\bo{k}}
+  \lr{
+      \frac{R_{\bo{k}}}{\epsilon(\bo{k})} + i\frac{I_k}{\epsilon(\bo{k})}
+  } e^{i\bo{k}\cdot\lr{\bo{x}'-\bo{x}}} \\
+  &=
+  \frac{1}{N/2} \sum_{\bo{k}}
+  \frac{\abs{s_k}}{\epsilon(\bo{k})}
+  e^{i\bo{k}\cdot\lr{\bo{x}'-\bo{x}} + i\theta_{\bo{k}} } \in \mathbb{R}
+\end{align*}
+
+\begin{equation}\label{eq:AB-correlation-magnetic}
+    \anglelr{-ic_{\bo{x}A}c_{\bo{x}'B}} 
+    =
+    \frac{1}{N/2}
+    \sum_{\bo{k}}
+    \lrm{
+        \frac{R_{\bo{k}}}{\epsilon(\bo{k})} \cos\lr{\bo{k}\cdot\delta\bo{x}}
+        -
+        \frac{I_{\bo{k}}}{\epsilon(\bo{k})} \sin\lr{\bo{k}\cdot\delta\bo{x}}
+    }
+\end{equation}
 
 \subsection{Two-Points Correlation Functions with Magnetic Field}
 In the isotropic limit, applying an external magnetic field makes the Kitaev model equivalent to a Haldane honeycomb model~\cite{Haldane_1988} in the Majorana fermion representation. In general, the correlation functions of $AA$ and $BB$ pairings are finite \alert{continue}. However, since the $\mathbb{Z}_2$ gauge fields are still c-numbers, the ground state still exhibits the pattern that only string-like operators bear finite expectation values. The only difference is that, in the situation with a magnetic field, the N.N.N. coupling contributes to the correlation functions of longer strings, and strings with both endpoints of the same type have finite expectation values in general. 
