@@ -910,13 +910,13 @@ In conclusion, \textbf{the reduced density matrix of the Kitaev ground state is 
     1-\sigma_1\sigma_2 = \frac{1}{2}\lr{1-\sigma_1}\lr{1+\sigma_2} + \frac{1}{2}\lr{1-\sigma_1}\lr{1+\sigma_2}
     \]
 \end{proof}
-\begin{theorem}\label{lemma:single-stabilizer-generator}
+\begin{lemma}\label{lemma:single-stabilizer-generator}
     A density matrix of the following form
     \begin{equation}\label{eq:proj-rho-not-GME}
         \varrho = \frac{\mathds{1}_\Lambda + \Sigma_\Lambda}{2^{\abs{\Lambda}}},
     \end{equation}
     where $\Sigma_{\Lambda}$ is a Pauli string operator supported on the subsystem $\Lambda$, is fully separable with respect to its micropartition. Hence, it is \textit{\textbf{not} genuinely multipartite entangled}.
-\end{theorem}
+\end{lemma}
 \begin{proof}
 Since any Pauli string can be decomposed into a product of Pauli operators $\Sigma_{\Lambda} = \bigotimes_{i\in\Lambda}\sigma_i$, according to Lemma~\ref{lemma:pauli-decompose}, the density matrix Eq.~\eqref{eq:proj-rho-not-GME} can be rewritten as
 \[
@@ -1649,17 +1649,39 @@ The condition for every local density matrix to be valid is
 Are there any constraints on the validity of this equation? What would the constraint look like?
 
 \subsection{Biseparability in the Yao-Kivelson Model}
-Consider the Yao-Kivelson model~\cite{Yao-Kivelson_2007}. For a subregion containing only a triangle, the density matrix reads
+\begin{figure}
+    \centering
+    \includegraphics[width=0.3\linewidth]{figures/Yao-Kivelson-triangles.pdf}
+    \caption{Two subregions $A$ and $B$ in the Yao-Kivelson model have distinct entanglement patterns, reflected in whether the subregion is loopy.}
+    \label{Yao-Kivelson-triangles}
+\end{figure}
+Consider the Yao-Kivelson model~\cite{Yao-Kivelson_2007}. For a subregion $B$ illustrated in Fig.~\ref{Yao-Kivelson-triangles}, where no triangle is involved, the reduced density matrix is
+\begin{equation}\label{eq:YK-yshape-RDM}
+\varrho_B
+=
+\frac{1}{8}
+\lr{
+\mathds{1} + 
+\mathfrak{C}_y \sigma^x_4\sigma^x_5 + 
+\mathfrak{C}_z \sigma^y_5\sigma^y_6
+}
+\end{equation}
+Similar to Eq.~\eqref{eq:kitaev-spin3-micropartition}, this density matrix is fully separable if the spin correlation functions satisfy $\mathfrak{C}_y^2 + \mathfrak{C}_z^2 \leq 1$
+
+On the other hand, For a subregion $A$ illustrated in Fig.~\ref{Yao-Kivelson-triangles} that contains a triangle, the density matrix reads
 \begin{equation}\label{eq:YK-triangle-RDM}
-\varrho
+\varrho_A
 =
 2\lr{\frac{\mathds{1} + iW_\triangle}{2}}
+\underbrace{
+\frac{1}{8}
 \lr{
 \mathds{1} + 
 \mathfrak{C}_x \sigma^x_1\sigma^x_2 + 
 \mathfrak{C}_y \sigma^y_2\sigma^y_3 +
 \mathfrak{C}_z \sigma^z_3\sigma^z_1
 }
+}_{\text{matter part}}
 \end{equation}
 where the triangular plaquette operator is defined as
 \[
@@ -1670,6 +1692,81 @@ W_\triangle \equiv
 =
 i\sigma^z_1\sigma^y_2\sigma^x_3
 \]
+The matter part of $\varrho_A$ can be decomposed as follows
+\[
+\varrho_A
+=
+2\lr{\frac{\mathds{1} + iW_\triangle}{2}}
+\sum_{s_1, s_2, s_3} 
+\frac{1}{2^3}
+\rho_1(s_3, s_1) \otimes \rho_2(s_1, s_2) \otimes \rho_3(s_2, s_3)
+\]
+where 
+\begin{equation}
+    \left\{
+    \begin{aligned}
+        & \rho_1(s_3, s_1) = \frac{\mathds{1} + s_3 \mathfrak{C}_z^{(2)} \sigma^z_1 + s_1 \mathfrak{C}_x^{(1)} \sigma^x_1}{2} \\
+        & \rho_1(s_1, s_2) = \frac{\mathds{1} + s_1 \mathfrak{C}_x^{(2)} \sigma^x_2 + s_2 \mathfrak{C}_y^{(1)} \sigma^y_2}{2}\\
+        & \rho_1(s_3, s_1) = \frac{\mathds{1} + s_2 \mathfrak{C}_y^{(2)} \sigma^y_3 + s_3 \mathfrak{C}_z^{(1)} \sigma^z_3}{2}
+    \end{aligned}
+    \right.
+\end{equation}
+However, 
+
+Although the matter part is not fully separable, its \textbf{partial transpose is positive}, implying a more relaxed \textbf{biseparability}. Consider only the matter part
+\[
+\varrho_A^{(\mrm{m})} 
+=
+\frac{1}{8}
+\lr{
+\mathds{1} + 
+\mathfrak{C}_x \sigma^x_1\sigma^x_2 + 
+\mathfrak{C}_y \sigma^y_2\sigma^y_3 +
+\mathfrak{C}_z \sigma^z_3\sigma^z_1
+}.
+\]
+It is evident that the partial transpose with respect to site $1$ leaves the density matrix intact. Therefore, if the matter part is a valid density matrix, its partial transpose with respect to $1$ is positive. On the other hand, the partial transpose with respect to $2$ and $3$ flips the sign of the term $\mathfrak{C}_y\sigma^y_2\sigma^y_3$. Nevertheless, the spectrum is still the same because the string operators in the matter part form a $\mathbb{Z}_2$ operator independent of the signs preceding each term
+\[
+\lr{
+\pm \mathfrak{C}_x \sigma^x_1\sigma^x_2 \pm 
+\mathfrak{C}_y \sigma^y_2\sigma^y_3 \pm
+\mathfrak{C}_z \sigma^z_3\sigma^z_1
+}^2
+=
+\lr{\mathfrak{C}_x^2 + \mathfrak{C}_y^2 + \mathfrak{C}_z^2} \mathds{1}.
+\]
+Therefore, we conclude that \textbf{the matter part itself is not genuinely tripartite entangled}. If the gauge part, i.e., the Wilson loop, is taken into consideration, then we can show that the full density matrix is not PPT. If we take the shorthand notations, $\Sigma^x \equiv \sigma_1^x\sigma_2^x$, $\Sigma^y \equiv \sigma_2^y\sigma_3^y$, and $\Sigma^z\equiv \sigma^z_3\sigma_1^z$, these string operators together with the triangular Wilson loop operator obey the following algebraic relations
+\[
+[W_\triangle, \Sigma^\mu] = 0, \qquad
+\{\Sigma^\mu,\Sigma^\nu\} = 2\delta^{\mu\nu}
+\]
+The partial transpose of the reduced density matrix with respect to site $1$ is 
+\[
+\varrho_A^{T_1}
+=
+\varrho^{(\mrm{m})}_A + 
+iW_\triangle \tilde\varrho^{(\mrm{m})}_A
+\]
+where
+\[
+\tilde\varrho^{(\mrm{m})}_A
+\equiv
+\frac{1}{8}
+\lr{
+\mathds{1} - 
+\mathfrak{C}_x \Sigma^x + 
+\mathfrak{C}_y \Sigma^y 
+-
+\mathfrak{C}_z \Sigma^z
+}
+\]
+
+\alert{
+In short, the obstruction to full separability stems from two sources. The first contribution is the \textbf{1-form Wilson symmetry along with the local correlations}. The 1-form Wilson symmetry forces hidden variables to saturate to certain directions that cannot realize the local correlation functions. Note that the 1-form Wilson symmetry itself is not sufficient as a condition of inseparability, which has been demonstrated in Lemma~\ref{lemma:single-stabilizer-generator}. The second contribution is the \textbf{matter part along with the geometry of the subregion}. From the perspective of entanglement monogamy, the entanglement cannot be equally shared among multiple spins. In the Yao-Kivelson model, the entanglement among three spins cannot reach a trade-off if the three spins form a closed loop, making it inseparable.
+}
+
+\noindent\rule{\textwidth}{0.2pt}
+
 At the isotropic point $\mathfrak{C}_x = \mathfrak{C}_y = \mathfrak{C}_z$, if the reduced density matrix of the triangular state is biseparable, there must be a symmetric distribution with respect to the permutation of the three spins,
 \[
 \varrho
