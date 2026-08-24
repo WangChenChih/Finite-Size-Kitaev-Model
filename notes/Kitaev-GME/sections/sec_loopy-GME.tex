@@ -298,6 +298,24 @@ The definition of fully decomposable witnesses can be used to reformulate the ge
     \alert{continue}
 \end{proof}
 
+\section{Quantum Error Correction and Gauge Theory}
+
+\begin{itemize}
+    \item Toric code  = gauge theory
+    \item QEC = redundant description of logical qubit
+    \item Generic abelian lattice gauge theory is interpreted as error correcting code
+    \item Gauss law code: stabilizer = Gauss law
+    \item Vacuum code: stabilizers = Gauss law + matter charge
+    \item Matter is  also interpreted as subsystem codes
+\end{itemize}
+
+\begin{itemize}
+    \item QEC enlarges the orginal space to $\mathcal{H}_E$
+    \item $c_1\ket{0} + c_2\ket{1} \to c_1\ket{000} + c_2\ket{111}$
+    \item For the toric code model,
+    the ``no error'' condition is minimum energy condition, and logical operators are products of $X$ and $Z$ along nontrivial cycles (Wilson and 't Hoot loops)
+\end{itemize}
+
 \section{Deconfined Gauge and Loopy Entanglement Pattern}
 
 \[
@@ -643,6 +661,88 @@ Assume that $\rho_{\de\Gamma_L}$ is biseparable, then there exists an operator $
 -\Tr\mathcal{O}_L
 \]
 
+\noindent\rule{\textwidth}{0.2pt}
+
+\begin{align*}
+    \rho
+    &=
+    \frac{1}{2^{\abs{\mathcal{L}} - 1}}\lr{
+    \frac{\mathds{1} + \tilde{W}}{2}
+    }
+    \sum_{[\mathfrak{D}]\in \mathcal{L}} \mathfrak{C}_\mathfrak{D} \Sigma_\mathfrak{D} \\ 
+    &\propto
+    \bigoplus \rho^F_\mathcal{L}
+\end{align*}
+The spectrum of $\rho^F_\mathcal{L}$ is determined by the correlation matrix
+\[
+[\Gamma_\mathcal{L}]_{ij} = \frac{1}{2}\anglelr{c_ic_j}
+\]
+Because the region $\mathcal{L}$ is a closed loop with a periodic boundary condition, the correlation matrix $\Gamma_\mathcal{L}$ can be diagonalized in the momentum-basis representation
+\[
+[\Gamma_\mathcal{L}]_{i\mu,j\nu}
+\to 
+[\Gamma_\mathcal{L}]^{\mu\nu}_{\lr{i-j}}
+=
+\frac{1}{\sqrt{\abs{\mathcal{L}}}}
+\sum_{k} \tilde{\Gamma}_\mathcal{L}^{\mu\nu}(k) e^{ik\lr{i-j}}
+\]
+The spectrum is
+\[
+\tilde{\Gamma}_\mathcal{L}^{\mu\nu}(k)
+=
+\begin{pmatrix}
+    \tilde{\Gamma}_\mathcal{L}^{AA}(k) & \tilde{\Gamma}_\mathcal{L}^{AB}(k) \\
+    \tilde{\Gamma}_\mathcal{L}^{BA}(k) & \tilde{\Gamma}_\mathcal{L}^{BB}(k)
+\end{pmatrix}
+=
+\frac{1}{\sqrt{\abs{\mathcal{L}}}}
+\sum_{\delta} [\Gamma_\mathcal{L}]^{\mu\nu}_\delta e^{-ik\delta}
+\]
+Note that $\tilde{\Gamma}_\mathcal{L}^{AA}(k) = \tilde{\Gamma}_\mathcal{L}^{BB}(k) = 1$ if there's no magnetic field.
+
+\[
+\tilde{\Gamma}_\mathcal{L}^{BA}(k)
+=
+\frac{1}{\sqrt{\abs{\mathcal{L}}}}
+\sum_{\delta} [\Gamma_\mathcal{L}]^{BA}_\delta e^{-ik\delta}
+=
+\frac{1}{\sqrt{\abs{\mathcal{L}}}}
+\sum_{\delta} \lr{[\Gamma_\mathcal{L}]^{AB}_{-\delta}}^* e^{-ik\delta}
+=
+\lr{\tilde{\Gamma}_\mathcal{L}^{AB}(k)}^*
+\]
+\[
+\tilde{\Gamma}_\mathcal{L}^{AA}(k) = \tilde{\Gamma}_\mathcal{L}^{BB}(k) \equiv \Gamma_k
+\]
+Therefore,
+\[
+\tilde{\Gamma}_\mathcal{L}^{\mu\nu}(k)
+=
+\begin{pmatrix}
+    \Gamma_k & \Xi_k \\
+    \Xi_k^* & \Gamma_k
+\end{pmatrix}
+\to
+\begin{pmatrix}
+    \Gamma_k + \abs{\Xi_k} & 0 \\
+    0 & \Gamma_k - \abs{\Xi_k}
+\end{pmatrix}
+=
+\begin{pmatrix}
+    e^{\epsilon_k^{(+)}} & 0 \\
+    0 & e^{\epsilon_k^{(-)}}
+\end{pmatrix}
+\]
+and the elements in the entanglement spectrum are
+\[
+\lambda_{\lrg{\eta}}
+=
+\exp\lr{
+\sum_{k}
+\epsilon_k^{(\eta_k)}
+}
+\]
+
 \section{GME in Spin-1/2 Systems}
 In Ref.~\cite{Lyu-Chandorkar-Kapoor-Takei-Sorensen-Witczak-Krempa_2026}, \textit{entanglement frustration} consists of two major aspects:
 \begin{enumerate}
@@ -738,6 +838,56 @@ For quantum spin liquids, we have a general constraint due to the absence of loc
 \[
 \sum_{k} p_k v^{(k)\mu_i}_i = 0
 \]
+
+\subsection{1-Form Wilson Symmetry and Loops Forbid Full Separability}
+Suppose a reduced density matrix of the Kitaev ground state in subregion $A$ is fully separable with respect to the micropartition of the subregion,
+\[
+\varrho
+=
+\sum_{\alpha} p_\alpha
+\prod_{i\in A}
+\lr{\frac{\mathds{1} + \bo{v}_{i,\alpha}\cdot \bog{\sigma}_i}{2}}
+\]
+Suppose the subregion $A$ contains a loop. Since the Kitaev ground state has Wilson 1-form symmetry, the multi-spin correlation function along a loop $\mathcal{L}$ equals unity. The 1-form symmetry gives the following condition,
+\[
+\abs{
+\anglelr{\Sigma_{\mathcal{L}}}
+}
+=
+\abs{
+\sum_{k} p_k
+\prod_{i,\alpha \in \mathcal{L}}
+v_{i,\alpha}
+}
+=1.
+\]
+At the same time, since the vectors must satisfy $\abs{\bo{v}^{(k)}_{i,\alpha}} \leq 1$ for every local density matrix to be valid, the expectation value of the Wilson loop operator satisfies the following inequality,
+\begin{equation}\label{eq:decompose-inequality}
+\abs{
+\sum_{k} p_k
+\prod_{i,\alpha \in \mathcal{L}}
+v^{(k)}_{i,\alpha}
+}
+\leq
+\sum_{k} p_k
+\prod_{i,\alpha \in \mathcal{L}}
+\abs{
+v^{(k)}_{i,\alpha}
+}
+\leq
+1.
+\end{equation}
+Therefore, to saturate the inequality~\eqref{eq:decompose-inequality}, each vector component $\bo{v}^{(k)}_{i,\alpha}$ on the loop must satisfy $\abs{\bo{v}^{(k)}_{i,\alpha}} = 1$. However, in the Kitaev model, the short-range feature of the two-spin correlation functions enforces the following relation
+\[
+\mathfrak{C}_{\alpha_{ij}} = \anglelr{\dimer{i}{j}}
+=
+\sum_{k} p_k v^{(k)}_{i,\alpha_{ij}} v^{(k)}_{j,\alpha_{ij}},
+\]
+This condition and the 1-form symmetry cannot be satisfied simultaneously because each vector $\bo{v}$ on the loop is saturated to a certain direction, which means one component of each pair must be zero. As a result, the 1-form symmetry condition forces the nearest-neighbor correlation function to vanish if the state is fully separable,
+\[
+\sum_{k} p_k v^{(k)}_{i,\alpha_{ij}} v^{(k)}_{j,\alpha_{ij}} = 0.
+\] 
+In conclusion, \textbf{the reduced density matrix of the Kitaev ground state is not fully separable with respect to the micropartition if the subregion contains loops.}
 
 
 \subsection{Pauli Stabilizer}
@@ -1272,33 +1422,223 @@ Combining the conditions in \eqref{eq:string-bipart-condition} and the above ine
     \sum_{n}\abs{\anglelr{\Sigma_n}} \leq \sum_n p_n + \sum_{\overline{n}} p_{\overline{n}} + \sum_{n}\sum_{k\in\mrm{SD}(n)} p_k \leq 3
 \end{equation}
 
+\subsection{Inseparability in Simple Systems}
+\[
+\varrho = \frac{1}{4}\lr{\mathds{1} + \bog{\sigma}_1\cdot \bog{\sigma}_2}
+\]
+If this two-spin system is separable, then there exists a probability distribution $\lrg{p_k}$ and two sets of vectors $\lrg{\bo{v}_k}$ and $\lrg{\bo{u}_k}$ whose norms are less than unity such that
+\[
+\varrho
+=
+\frac{1}{4}\lr{\mathds{1} + \bog{\sigma}_1\cdot \bog{\sigma}_2}
+=
+\sum_{k}
+p_k
+\lr{
+\frac{\mathds{1} + \bo{v}_k\cdot \bog{\sigma}_1}{2}
+}
+\lr{
+\frac{\mathds{1} + \bo{u}_k\cdot \bog{\sigma}_2}{2}
+}
+\]
+
+\begin{equation}\label{eq:singlet-bond-dm-condition}
+    \sum_{k} p_k v^\mu_k = 0 
+,\qquad 
+\sum_{k} p_k u^\nu_k = 0 
+,\qquad 
+\sum_{k} p_k u^\mu_k v^\nu_k = \delta^{\mu\nu}
+\end{equation}
+
+
+
+\begin{lemma}\label{lemma:nuclear-norm-lemma}
+    For any matrix $M$, its \textit{nuclear norm}, defined as the sum of singular values of $M$, satisfies 
+    \[
+    \norm{M}_* = \sup_{\norm{A}\leq 1} \Tr\lr{A^\dagger M},
+    \]
+    where $\norm{A}$ represents the operator norm of $A$.
+\end{lemma}
+\begin{proof}
+    First, we prove that there exists an operator $A = UV^\dagger$ that satisfies the above equation, where $U$ and $V$ are the SVD matrices of $M$. The proof is straightforward
+    \[
+    \Tr\lr{
+    A^\dagger M
+    }
+    =
+    \Tr\lr{
+    VU^\dagger U\Sigma V^\dagger
+    }
+    =
+    \Tr\lr{\Sigma} = \norm{M}_*.
+    \]
+    Next, we need to prove that $\norm{M}_*$  indeed provides an upper bound for $\Tr\lr{A^\dagger M}$. A direct calculation shows that
+    \[
+    \Tr\lr{
+    A^\dagger M
+    }
+    =
+    \sum_{i} \Sigma_{ii} \lrm{U^\dagger A V}_{ii}
+    \leq
+    \sum_{i} \Sigma_{ii} \norm{U^\dagger A V}
+    =
+    \norm{M}_*
+    \norm{U^\dagger A V}
+    \]
+    Since both $U$ and $V$ are unitary, the operator norm in the last term reduces to the operator norm of $A$ itself.
+    \[
+    \norm{U^\dagger A V}
+    =
+    \sup_{\psi\neq 0} \frac{\abs{U^\dagger A V \ket{\psi}}}{\abs{\psi}}
+    =
+    \sup_{\psi\neq 0}
+    \sqrt{
+    \anglelr{
+    V^\dagger A^\dagger A V
+    }_\psi
+    }
+    =
+    \sup_{\phi\neq 0}
+    \sqrt{
+    \anglelr{
+    A^\dagger A 
+    }_\phi
+    }
+    =
+    \norm{ A}
+    \]
+    Together, we obtain the inequality
+    \[
+    \Tr\lr{A^\dagger M} = \norm{M}_* \norm{A} \leq \norm{M}_*.
+    \]
+\end{proof}
+
+\begin{theorem}
+    Let $\bo{u}^\mu_k$ and $\bo{v}^\nu_k$ are real vectors (indices are $\mu$ and $\nu$, respectively) bounded below by $R_1$ and $R_2$, respectively, for all $k$. The upper bound for the nuclear norm of the matrix
+    \[
+    C^{\mu\nu}\equiv \sum_{k} p_k u^\mu_k  v^\nu_k
+    \]
+    is determined by $R_1$ and $R_2$
+    \[
+    \sup_{\lrg{p_k}, \lrg{\bo{u}_k}, \lrg{\bo{v}_k}} \norm{C}_* = R_1R_2
+    \]
+\end{theorem}
+\begin{proof}
+Let $A$ be a bounded operator $\norm{A} \leq 1$,
+    \[
+    \Tr\lr{A^\dagger C} = 
+    \sum_{k} p_k \bo{u}_k^T A \bo{c}_k
+    \leq
+    \sum_{k} p_k \abs{\bo{u}_k} \abs{A \bo{v}_k}
+    \leq
+    \sum_{k} p_k \abs{\bo{u}_k} \norm{A} \abs{\bo{v}_k}
+    \leq
+    \sum_{k} p_k R_1 R_2 = R_1 R_2
+    \]
+    According to the Lemma~\ref{lemma:nuclear-norm-lemma}, we have
+    \[
+    \norm{C}_* = \sup_{\norm{A}\leq 1}\Tr\lr{A^\dagger C} \leq R_1R_2.
+    \]
+    This completes the proof.
+\end{proof}
+
+\[
+\norm{\sum_{k} p_k u^\mu_k v^\nu_k}_* = \norm{\delta^{\mu\nu}}_* = 3
+\]
+\[
+\norm{\sum_{k} p_k u^\mu_k v^\nu_k}_* \leq 1
+\]
+Contradiction
+
 
 \section{Biseparability in the Kitaev Model}
-We start with a subsystem containing only two adjoint edges in an infinitely large Kitaev model. The density matrix, according to our work~\cite{wang2026exactorganizationdensitymatrices}, reads as
+We start with a subsystem containing only two adjacent edges in an infinitely large Kitaev model. The density matrix, according to our work~\cite{wang2026exactorganizationdensitymatrices}, reads as
 \begin{equation}\label{eq:kitaev-3spin}
     \varrho = \frac{1}{2^{3}}\lr{\mathds{1}+\anglelr{\sigma^x_1\sigma^x_2}\sigma^x_1\sigma^x_2 + \anglelr{\sigma^y_3\sigma^y_2}\sigma^y_3\sigma^y_2} 
     =: 
-    \frac{1}{8}\lr{\mathds{1} + x\sigma^x_1\sigma^x_2 + y\sigma^y_3\sigma^y_2}
+    \frac{1}{8}\lr{\mathds{1} + \mathfrak{C}_x\sigma^x_1\sigma^x_2 + \mathfrak{C}_y \sigma^y_3\sigma^y_2}
 \end{equation}
 The density matrix Eq.~\eqref{eq:kitaev-3spin} is fully separable with respect to the micropartition. Define components
 \[
 \begin{aligned}
-    & \rho_1(s_1) = \frac{1}{2}\lr{\mathds{1}_1 + s_1 \sigma_1^x} \\
-    & \rho_3(s_3) = \frac{1}{2}\lr{\mathds{1}_3 + s_3 \sigma_3^y} \\
-    & \rho_2(s_1,s_3) = \frac{1}{2}\lr{\mathds{1}_2 + s_1 x \sigma_2^x + s_3 y \sigma_2^y} 
+    & \rho_1(s_1) = \frac{1}{2}\lr{\mathds{1}_1 + s_1 \sqrt{\mathfrak{C}_x} \sigma_1^x} \\
+    & \rho_3(s_3) = \frac{1}{2}\lr{\mathds{1}_3 + s_3 \sqrt{\mathfrak{C}_y} \sigma_3^y} \\
+    & \rho_2(s_1,s_3) = \frac{1}{2}\lr{\mathds{1}_2 + s_1 \sqrt{\mathfrak{C}_x} \sigma_2^x + s_3 \sqrt{\mathfrak{C}_y} \sigma_2^y} 
 \end{aligned}
 \]
 where $s_1,s_3 = \pm1$ are sign factors, then the density matrix can be expressed in the following fully separated form
 \begin{equation}\label{eq:kitaev-spin3-micropartition}
-    \frac{1}{8}\lr{\mathds{1} + x\sigma^x_1\sigma^x_2 + y\sigma^y_3\sigma^y_2}
+    \frac{1}{8}\lr{\mathds{1} + \mathfrak{C}_x \sigma^x_1\sigma^x_2 + \mathfrak{C}_y\sigma^y_3\sigma^y_2}
     =
     \sum_{s_1,s_3 = \pm}\frac{1}{4}\rho_1(s_1)\otimes \rho_2(s_1, s_3) \otimes \rho_3(s_3)
 \end{equation}
-where we have used the tricks that the sum $\sum_{s_i,s_j=\pm 1}s_is_j = 0$ vanishes and the other type $\sum_{s_i,s_j}s_i^2 = 4$ survives.
-
-Criterion
+where we have used the tricks that the sum $\sum_{s_i,s_j=\pm 1}s_is_j = 0$ vanishes and the other type $\sum_{s_i,s_j}s_i^2 = 4$ survives. Therefore, the criterion for a density matrix to be fully separable in this form is 
 \[
-x^2 + y^2 \leq 1
+\mathfrak{C}_x^2 + \mathfrak{C}_y^2 \leq 1.
+\]
+
+Next, we consider a larger subregion. The reduced density matrix of a region consisting of three adjacent edges is
+\[
+\varrho
+=
+\frac{1}{2^4}
+\lr{
+    \mathds{1} 
+    +
+    \mathfrak{C}_x \sigma^x_1 \sigma^x_2
+    +
+    \mathfrak{C}_y \sigma^y_2 \sigma^y_3
+    +
+    \mathfrak{C}_z \sigma^z_3 \sigma^z_4
+    +
+    \mathfrak{C}_l \sigma^x_1 \sigma^z_2 \sigma^x_3 \sigma^z_4
+}
+\]
+The density matrix can be decomposed similarly,
+\[
+\varrho
+=
+\sum_{s_1, s_2, s_3, s'}
+\frac{1}{2^{4}}
+\rho_1(s_1, s')
+\otimes
+\rho_2(s_1, s_2, s')
+\otimes
+\rho_3(s_2, s_3, s')
+\otimes
+\rho_4(s_3, s')
+\]
+with
+\[
+\left\{
+\begin{aligned}
+    & \rho_1(s_1, s')
+        = \frac{\mathds{1} + s_1\mathfrak{C}_x^{(1)}\sigma^x_1 + s'\mathfrak{C}_l^{(1)}\sigma^x_1}{2} \\
+    & \rho_2(s_1, s_2, s')
+        = \frac{\mathds{1} + s_1\mathfrak{C}_x^{(2)}\sigma^x_2 + s_2\mathfrak{C}_y^{(1)}\sigma^y_2 + s'\mathfrak{C}_l^{(2)}\sigma^z_2}{2} \\
+    & \rho_3(s_2, s_3, s')
+        = \frac{\mathds{1} + s_2\mathfrak{C}_y^{(2)}\sigma^y_3 + s_3\mathfrak{C}_z^{(1)}\sigma^z_3 + s'\mathfrak{C}_l^{(3)}\sigma^x_3}{2} \\
+    & \rho_4(s_3, s')
+        = \frac{\mathds{1} + s_3 \mathfrak{C}_z^{(2)}\sigma^z_4 + s'\mathfrak{C}_l^{(4)}\sigma^z_4}{2} 
+\end{aligned}
+\right.
+\]
+where the coefficients are the decomposition of correlation functions,
+\[
+\mathfrak{C}^{(1)}_\mu\mathfrak{C}^{(2)}_\mu = \mathfrak{C}_\mu
+,\qquad
+\mathfrak{C}_l^{(1)}\mathfrak{C}_l^{(2)}\mathfrak{C}_l^{(3)}\mathfrak{C}_l^{(4)} = \mathfrak{C}_l.
+\]
+The condition for every local density matrix to be valid is 
+\[
+\left\{
+\begin{aligned}
+    & \left.\mathfrak{C}_x^{(1)}\right.^2 + \left.\mathfrak{C}_l^{(1)}\right.^2 \leq 1 \\
+    & \lri{\mathfrak{C}_x^{(2)}}^2 + \lri{\mathfrak{C}_y^{(1)}}^2 + \left.\mathfrak{C}_l^{(2)}\right.^2 \leq 1 \\
+    & \lri{\mathfrak{C}_y^{(2)}}^2 + \lri{\mathfrak{C}_z^{(1)}}^2 +  \left.\mathfrak{C}_l^{(3)}\right.^2 \leq 1 \\
+    & \lri{\mathfrak{C}_z^{(2)}}^2 + \left.\mathfrak{C}_l^{(4)}\right.^2 \leq 1 
+\end{aligned}
+\right.
 \]
 
 \subsection{Block-Diagonalized Structure and Separability}
@@ -1308,3 +1648,212 @@ x^2 + y^2 \leq 1
 \]
 Are there any constraints on the validity of this equation? What would the constraint look like?
 
+\subsection{Biseparability in the Yao-Kivelson Model}
+Consider the Yao-Kivelson model~\cite{Yao-Kivelson_2007}. For a subregion containing only a triangle, the density matrix reads
+\begin{equation}\label{eq:YK-triangle-RDM}
+\varrho
+=
+2\lr{\frac{\mathds{1} + iW_\triangle}{2}}
+\lr{
+\mathds{1} + 
+\mathfrak{C}_x \sigma^x_1\sigma^x_2 + 
+\mathfrak{C}_y \sigma^y_2\sigma^y_3 +
+\mathfrak{C}_z \sigma^z_3\sigma^z_1
+}
+\end{equation}
+where the triangular plaquette operator is defined as
+\[
+W_\triangle \equiv 
+\lr{\sigma^x_1\sigma^x_2}
+\lr{\sigma^y_2\sigma^y_3}
+\lr{\sigma^z_3\sigma^z_1}
+=
+i\sigma^z_1\sigma^y_2\sigma^x_3
+\]
+At the isotropic point $\mathfrak{C}_x = \mathfrak{C}_y = \mathfrak{C}_z$, if the reduced density matrix of the triangular state is biseparable, there must be a symmetric distribution with respect to the permutation of the three spins,
+\[
+\varrho
+=
+\frac{1}{3} 
+\sum_k p_k
+\lr{
+    \frac{\mathds{1} + \bo{v}_k\cdot\bog{\sigma}_1}{2}
+}
+\lr{
+    \frac{\mathds{1} + \bo{t}_k\cdot\bog{\sigma}_2 + \bo{u}_k\cdot\bog{\sigma}_3
+    +
+    w_{k}^{\mu\nu} \sigma^\mu_2 \sigma^\nu_3}{4}
+}
++
+\lr{1 \leftrightarrow 2 \leftrightarrow 3}
+\]
+
+\[
+\left\{
+\begin{aligned}
+    & \abs{\bo{v}_k} \leq 1 \\
+    & \frac{1}{3}\sum_{k} p_k \lr{\bo{v}_k + \bo{t}_k + \bo{u}_k} = 0 \\
+    & \frac{1}{3} \sum_{k} p_k \lrm{v_k^x \lr{t_k^x + u_k^x} + w^{xx}_k} = \mathfrak{C} \\
+    & \frac{1}{3}
+        \sum_k p_k
+        \lr{
+        v_k^z w_k^{yx} + 
+        v_k^y w_k^{xz} + 
+        v_k^x w_k^{zy} 
+        } = 1
+\end{aligned}
+\right.
+\]
+
+Suppose that the reduced density matrix is \textbf{full separable.} 
+\[
+\varrho
+=
+\sum_{k} p_k
+\lr{
+\frac{\mathds{1} + \bo{u}_k\cdot \bog{\sigma}_1}{2}
+}
+\lr{
+\frac{\mathds{1} + \bo{v}_k\cdot \bog{\sigma}_2}{2}
+}
+\lr{
+\frac{\mathds{1} + \bo{w}_k\cdot \bog{\sigma}_3}{2}
+}
+\]
+
+\begin{equation}\label{eq:YK-full-separable-conditions}
+\left\{
+\begin{aligned}
+    & \abs{\bo{u}_k},\; \abs{\bo{v}_k},\; \abs{\bo{w}_k} \leq 1 \\
+    & \sum_{k} p_k \bo{u}_k
+        =
+        \sum_{k} p_k \bo{v}_k
+        =
+        \sum_{k} p_k \bo{w}_k
+        =
+        0 \\
+    & \sum_{k} p_k u^x_k v^x_k 
+        = 
+        \sum_{k} p_k v^y_k w^y_k 
+        =
+        \sum_{k} p_k w^z_k u^z_k 
+        =
+        \mathfrak{C} \\
+    & \sum_{k} p_k u^z_k v^y_k w^x_k = 1
+\end{aligned}
+\right.
+\end{equation}
+
+\[
+\norm{\sum_{k} p_k u^\mu_k v^\nu_k}_*
+=
+\norm{\sum_{k} p_k v^\mu_k w^\nu_k}_*
+=
+\norm{\sum_{k} p_k w^\mu_k u^\nu_k}_*
+=
+\mathfrak{C}
+\]
+
+\[
+\abs{
+\anglelr{\sigma^z_1\sigma^y_2\sigma^x_3} 
+}
+= 
+\abs{
+\sum_{k} p_k u^z_k v^y_k w^x_k
+}
+\leq
+\sum_{k} p_k \abs{u^z_k} \abs{v^y_k} \abs{w^x_k} \leq 1
+\]
+The condition for the three-spin correlation to saturate the inequality is that $\abs{u^z_k}$, $\abs{v^y_k}$, and $\abs{w^x_k}$ are unity for all $k$. However, this criterion violates the third condition of Eqs.~\eqref{eq:YK-full-separable-conditions}, meaning that $\varrho$ is not fully separable.   
+
+
+
+% \subsection{Entanglement Frustration as a Consequence of Monogamy}
+
+The lattice geometry of the Yao-Kivelson model allows loops that contain only three spins. In this case, the GME in these elementary loops can only be microscopic. At the same time, the \textbf{three-tangle} can also be a useful measure that detects the tripartite GME in these elementary loops.
+
+Before proceeding, we have to solve for the spin correlation functions to get the density matrices. In the Majorana fermionic representation, the mean-field Yao-Kivelson Hamiltonian at the isotropic point reads
+\begin{align*}
+H &= 
+\frac{iJ}{2}\sum_{\bo{x}}
+\lr{
+c_{A1\bo{x}}c_{B1\bo{x}}
++
+c_{A2\bo{x}}c_{B2,\bo{x}+\hat{\bo{n}}_1}
++
+c_{A3\bo{x}}c_{B3,\bo{x}+\hat{\bo{n}}_2}
++
+    \sum_{\mu=A,B}\sum_{l=1,2,3}c_{\mu l\bo{x}}c_{\mu,l+1,\bo{x}}
+}
++\mrm{H.c.}
+\\
+&=
+\begin{pmatrix}
+    d_{A1\bo{k}} \\
+    d_{A2\bo{k}} \\
+    d_{A3\bo{k}} \\
+    d_{B1\bo{k}} \\
+    d_{B2\bo{k}} \\
+    d_{B3\bo{k}} 
+\end{pmatrix}^\dagger
+\frac{J}{2}
+\begin{pmatrix}
+    0 & i & -i & i & 0 & 0 \\
+    -i & 0 & i & 0 & ie^{i\bo{k}\cdot\hat{\bo{n}}_1} & 0 \\
+    i & -i & 0 & 0 & 0 & ie^{i\bo{k}\cdot\hat{\bo{n}}_2} \\
+    -i & 0 & 0 & 0 & i & -i \\
+    0 & -ie^{-i\bo{k}\cdot\hat{\bo{n}}_1} & 0 & -i & 0 & i \\
+    0 & 0 & -ie^{-i\bo{k}\cdot\hat{\bo{n}}_2} & i & -i & 0
+\end{pmatrix}
+\begin{pmatrix}
+    d_{A1\bo{k}} \\
+    d_{A2\bo{k}} \\
+    d_{A3\bo{k}} \\
+    d_{B1\bo{k}} \\
+    d_{B2\bo{k}} \\
+    d_{B3\bo{k}} 
+\end{pmatrix}
+\end{align*}
+If we specially define
+\[
+D
+\equiv
+\frac{J}{2}
+\begin{pmatrix}
+    0 & i & -i \\
+    -i & 0 & i \\
+    i & -i & 0
+\end{pmatrix}
+,\qquad
+F
+\equiv
+\frac{J}{2}
+\begin{pmatrix}
+    i & 0 & 0 \\
+    0 & ie^{i\bo{k}\cdot\hat{\bo{n}}_1} & 0 \\
+    0 & 0 & ie^{i\bo{k}\cdot\hat{\bo{n}}_2}
+\end{pmatrix},
+\]
+then the BdG Hamiltonian can be expressed as
+\[
+\bo{H}_{\mrm{YK}} =
+\begin{pmatrix}
+    D & F \\
+    F^\dagger & D
+\end{pmatrix}
+\]
+
+\[
+\Phi_{\bo{k}}
+\equiv 
+\frac{1}{2}
+\begin{pmatrix}
+    \mathds{1}_3 & i\mathds{1}_3 \\
+    \mathds{1}_3 & -i\mathds{1}_3
+\end{pmatrix}
+\Psi_{\bo{k}}
+\]
+
+
+At the isotropic point, the density matrix 

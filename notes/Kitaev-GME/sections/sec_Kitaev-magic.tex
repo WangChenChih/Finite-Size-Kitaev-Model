@@ -98,7 +98,7 @@ With this, the overlap of the ground state with the all-up  ferromagnetic state 
 \end{align*}
 $\mathcal{C}$ represents contractible loops, including the vacuum $\mathcal{C} = \varnothing$.
 
-The ground state, which is a stabilizer state, is
+The ground state, which is a state in the stabilizer space, is
 \begin{equation}\label{eq:gnd-as-stab}
     \ket{\mrm{Gnd}}
     =
@@ -124,7 +124,7 @@ A $\alpha$-\textit{stabilizer R\'enyi entropy} is defined as~\cite{Leone-Olivier
 where $\rho = \ket{\psi}\bra{\psi}$ is the pure state density matrix of $\ket{\psi}$. We need to bear in mind that the definition above given in Ref.~\cite{Leone-Oliviero-Hamma_2022} applies strictly to pure states. For mixed states, such a definition will not be a valid monotone. 
 
 For the Kitaev model, the stabilizer R\'enyi entropy can be calculated straightforwardly as follows
-\[
+\begin{equation}\label{eq:genral-SRE}
     M_{\alpha}\lr{\ket{\psi}} 
     = 
     \frac{1}{1 - \alpha} 
@@ -140,14 +140,16 @@ For the Kitaev model, the stabilizer R\'enyi entropy can be calculated straightf
         \eta_\mathfrak{D}^\alpha
         \mathfrak{C}_\mathfrak{D}^{2\alpha}
     } 
-\]
+\end{equation}
 In the derivation, we need to be careful that $\Sigma_{\mathfrak{D}_{zz}} \propto \Sigma_{\mathfrak{D}_Z}$. Owing to this, we have to divide the summation by two to avoid overcounting. Here we demonstrate the proof of the property that $\anglelr{\mathsf{S}}^2 = \eta_\mathfrak{D}\mathfrak{C}_\mathfrak{D}^2$ if $\mathsf{S} \propto \Sigma_\mathfrak{D}$, which has been used in the above derivation.  Suppose $\Sigma_\mathfrak{D} = c\mathsf{S}$ with $c$ a specific constant. By definition, the phase $\eta_{\mathfrak{D}}$ is given by $\eta_\mathfrak{D} = \anglelr{\Sigma_\mathfrak{D}^2}$. Substituting the assumption into the definition of $\eta_\mathfrak{D}$ gives
 \[
-\eta_\mathfrak{D} = \anglelr{c^2\mathsf{S}^2} = c^2
+\anglelr{\Sigma_\mathfrak{D}^2} = \eta_\mathfrak{D} = \anglelr{c^2\mathsf{S}^2} = c^2
 \]
 With this result, we ultimately have the following.
 \[
 \anglelr{\mathsf{S}}^2 = \frac{1}{c^2}\anglelr{\Sigma_\mathfrak{D}}^2 = \eta_\mathfrak{D}\mathfrak{C}_\mathfrak{D}^2
+=
+\mrm{Pf}\lr{\mathsf{C}_\mathfrak{D}}^2
 \]
 For a pure Kitaev model, the phase $\eta_\mathfrak{D} = 1$ is trivial if $[\mathfrak{D}] \in \bo{G}$. Therefore, the ultimate form of the stabilizer R\'enyi entropy of the Kitaev ground state reduces to the following
 \begin{equation}
@@ -175,6 +177,26 @@ As one would expect, the $\alpha = 1$ stabilizer R\'enyi entropy is an indetermi
     \ln \mathfrak{C}_\mathfrak{D}^2
 \]
 \textbf{In the toric code limit}, all non-zero coefficients $\mathfrak{C}_\mathfrak{D} = 1$ reduce to unity, \textbf{rendering $M_\alpha = 0$}~\footnote{Note that there are $2^{N_d} = 2^{N/2} = 2^{N-N_p}$ configurations $[\mathfrak{D}]$ that give finite correlation functions $\mathfrak{C}_\mathfrak{D}$ in the toric code limit.}. This implies that the quantum state is a perfect stabilizer state. Regarding the equivalence between the string algebra and the Majorana fermion representation of the edge configurations, the above equations imply that the magic is governed entirely by the matter sector. Therefore, it can be sampled using fermionic techniques~\cite{Wang-Yang-Zhou-Chen_2025}.
+
+In general, especially for cases with an external source that breaks TRS, such as a magnetic field, strings with sign factor $\eta_\mathfrak{D} = -1$ can also contribute to the density matrix. Thus, we need to use the most general magic Eq.~\eqref{eq:genral-SRE}. Since both $\eta_\mathfrak{D}$ and $\mathfrak{C}_\mathfrak{D}$ depend only on equivalent classes of the strings, we conclude that
+\[
+\sum_{\mathfrak{D}} \eta_\mathfrak{D}^\alpha \mathfrak{C}_\mathfrak{D}^{2\alpha}
+=
+2^{1 + N_p}
+\sum_{[\mathfrak{D}]} \eta_\mathfrak{D}^\alpha
+\mathfrak{C}_\mathfrak{D}^{2\alpha}
+\]
+Substituting this into the SRE formula, we obtain
+\begin{equation}
+    M_\alpha\lr{\ket{\mrm{Gnd}}} 
+    =
+    \frac{1}{1 - \alpha}
+    \ln\lr{
+        \frac{1}{2^{N - N_p}}
+        \sum_{[\mathfrak{D}] } 
+        \eta_\mathfrak{D}^\alpha \mathfrak{C}_\mathfrak{D}^{2\alpha}
+    }
+\end{equation}
 
 \subsection{Reduced Density Matrix Stabilizer R\'enyi Entropy}
 The stabilizer R\'enyi entropy can be extended to general mixed states~\cite{Leone-Oliviero-Hamma_2022}.
