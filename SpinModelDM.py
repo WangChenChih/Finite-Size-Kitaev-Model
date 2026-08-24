@@ -15,7 +15,8 @@ class SpinSystem:
 
     def __init__(self, 
                  width:int=4, height:int=4, 
-                 Jz:float=1, Jx:float=1, Jy:float=1):
+                 Jz:float=1, Jx:float=1, Jy:float=1,
+                 h:float=1):
         '''
         width and height of the chosen geometric region. The shape of the region is restricted 
         to be rectangular. 
@@ -42,6 +43,7 @@ class SpinSystem:
         self._Jx = Jx
         self._Jy = Jy
         self._Jz = Jz
+        self._h = h
 
         self._CoeTable_loaded = False   # if the CoeTable has been loaded, then keep it to avoid repleatedly loeading it again and again.
         self._CoeTable = None
@@ -92,10 +94,22 @@ class SpinSystem:
         self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
         self.approx_bound = None
         return
+
+    @property
+    def h(self):
+        return self._h
+    @h.setter
+    def h(self, h: float):
+        self._h = h
+        if not os.path.isdir(self.datapath):
+            self.calculate_CorrTable()
+        self._CoeTable_loaded = False   # reload the CoeTable if the parameter is changed
+        self.approx_bound = None
+        return
     
     @property
     def datapath(self):
-        file_path = "data/w_%d_h_%d/Jx_%.3f_Jy_%.3f_Jz_%.3f" % (self.width, self.height, self.Jx, self.Jy, self.Jz)
+        file_path = "data/w_%d_h_%d/Jx_%.3f_Jy_%.3f_Jz_%.3f_mag_%.3f" % (self.width, self.height, self.Jx, self.Jy, self.Jz, self.h)
         return file_path
 
     @property
@@ -137,6 +151,13 @@ class SpinSystem:
         Jx = self.Jx
         Jy = self.Jy
         return 2*(Jx*np.sin(2*np.pi*k2) - Jy*np.sin(2*np.pi*(k1 - k2)))
+
+    def Delta(self, k1:float, k2:float)->float:
+        Jx = self.Jx
+        Jy = self.Jy
+        Jz = self.Jz
+        return  
+    def ep(self, k1:float, k2:float)
     
     def corr_func_continue(self, ra:int, rb:int)->float:
         """
@@ -159,6 +180,9 @@ class SpinSystem:
                 else:
                     corr_fun += (R*np.cos(phase) + I*np.sin(phase)) / s
         return (2/self.N) * corr_fun
+
+    def corr_func_general(self, r1:int, rb:int)->float:
+
 
     def corr_engine(self, na:int, nb:int)->float:
         """
