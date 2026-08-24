@@ -504,7 +504,7 @@ We have required $\mathcal{C} \in \bo{G}$. That is to say, each string $\mathcal
     (-1)^{\abs{\mathcal{C}}(\abs{\mathcal{C}}+1)/2} (-1)^{(\abs{\mathcal{C}} + 1)/2}c_{a_{\mathcal{C}}}c_{b_{\mathcal{C}}} \\
     &= -i (-1)^{(\abs{\mathcal{C}} + 1)^2/2} c_{a_{\mathcal{C}}}c_{b_{\mathcal{C}}}
 \end{align*}
-In the derivation, we have used the identity $i^{n} = (-i)^n = (-1)^{n(n-1)/2}$ if $n$ is an even integer. The sign factor $(-1)^{(\abs{\mathcal{C}}-1)/2}$ is due to reversing the direction of dimers to make them point from $B$ to $A$. Notice that in each dimer $\dimer{i}{j}$, the former index $i$ represents the lattice site in the $A$-sublattice, while the latter one $j$ stands for the $B$-sublattice, and the direction of the string $\mathcal{C}$ is always from its type-$A$ endpoint to the type-$B$ one. At the same time, because the two endpoints of each string are in different sublattices, considering the honeycomb lattice geometry, the length $\abs{\mathcal{C}}$ of each string $\mathcal{C}$ must be an odd number. With this property, the factor $(\abs{\mathcal{C}} + 1)^2/2$ that appears in the exponent of the sign factor must be a multiple of $4$, making the sign $(-1)^{(\abs{\mathcal{C}} + 1)^2/2}$ trivial. Therefore, we eventually obtain the correspondence between a string operator and its Majorana representation, which depends only on the endpoints $a_\mathcal{C}$ and $b_\mathcal{C}$ if $\mathcal{C}$ is a \textit{good} string
+In the derivation, we have used the identity $i^{n} = (-i)^n = (-1)^{n(n+1)/2}$ if $n$ is an even integer. The sign factor $(-1)^{(\abs{\mathcal{C}}-1)/2}$ is due to reversing the direction of dimers to make them point from $B$ to $A$. Notice that in each dimer $\dimer{i}{j}$, the former index $i$ represents the lattice site in the $A$-sublattice, while the latter one $j$ stands for the $B$-sublattice, and the direction of the string $\mathcal{C}$ is always from its type-$A$ endpoint to the type-$B$ one. At the same time, because the two endpoints of each string are in different sublattices, considering the honeycomb lattice geometry, the length $\abs{\mathcal{C}}$ of each string $\mathcal{C}$ must be an odd number. With this property, the factor $(\abs{\mathcal{C}} + 1)^2$ that appears in the exponent of the sign factor must be a multiple of $4$, making the sign $(-1)^{(\abs{\mathcal{C}} + 1)^2/2}$ trivial. Therefore, we eventually obtain the correspondence between a string operator and its Majorana representation, which depends only on the endpoints $a_\mathcal{C}$ and $b_\mathcal{C}$ if $\mathcal{C}$ is a \textit{good} string
 \begin{equation}
     \prod_{\anglelr{ij}\in\mathcal{C} \subset \bo{G}}
     \dimer{i}{j} 
@@ -527,8 +527,6 @@ In the derivation, we have used the identity $i^{n} = (-i)^n = (-1)^{n(n-1)/2}$ 
 \end{equation}
 
 \begin{align}\label{eq:multi-correlation}
-    \mathfrak{C}_{\mathfrak{D}}
-    =
     \Anglelr{\prod_{\anglelr{ij}\in\mathfrak{D}}
     \dimer{i}{j}}
     &\to
@@ -544,6 +542,8 @@ In the derivation, we have used the identity $i^{n} = (-i)^n = (-1)^{n(n-1)/2}$ 
         \vdots & \vdots & \vdots & \ddots
     \end{vmatrix}
 \end{align}
+
+
 The result can also be expressed in terms of the Pfaffian\footnote{For a $4\times 4$ skew-symmetric matrix $A$, the Pffafian reads,
 \[
 \mrm{Pf}(A) = A_{12}A_{34} - A_{13}A_{24} + A_{14}A_{23}.
@@ -704,3 +704,44 @@ Since the two approaches must lead to the same result, we conclude that the foll
 \end{equation}
 which proves Eq.~\eqref{eq:weak-condition} and further implies that the density matrix proposed in \cite{wang2026exactorganizationdensitymatrices} is indeed a pure state~\footnote{Note that $\sum_{[\mathfrak{D}]\in\bo{G}} = \sum_{\mrm{EP}(\mathfrak{D})\in\bo{G}} = \sum_{n=0}^{N/2}\binom{N/2}{n}^2 = \binom{N}{N/2}$,
 where $N/2$ means the number of $A$-sublattice sites.}.
+
+If $\abs{\mathcal{C}}$ is even, that is, the string is in $\mrm{TRodd}$, then the above formulas become
+\begin{align*}
+    \prod_{\anglelr{ij}\in\mathcal{C}}
+    \dimer{i}{j}
+    \to
+    \prod_{\anglelr{ij}\in\mathcal{C}}
+        (-i) c_ic_j 
+    &=
+    (-i)^{\abs{\mathcal{C}}} (-1)^{\abs{\mathcal{C}}/2} c_{s}c_{f} \\
+    &= (-1)^{\abs{\mathcal{C}}\lr{\abs{\mathcal{C}} - 1}/2} (-1)^{\abs{\mathcal{C}}/2} c_{s}c_{f} \\
+    &= (-1)^{\abs{\mathcal{C}}^2/2} c_sc_f = c_sc_f
+\end{align*}
+Therefore, in general, the multi-point correlation function reads
+\begin{equation}\label{eq:multi-correlation-general}
+    \Anglelr{\prod_{\anglelr{ij}\in\mathfrak{D}}
+    \dimer{i}{j}}
+    \to
+    i^{\text{\# of \textbf{TRodd} strings}}\Anglelr{
+    \prod_{\mathcal{C} \in \mrm{St}(\mathfrak{D})} 
+        \lr{-i c_{s_\mathcal{C}}c_{f_{\mathcal{C}}} }
+    }_M \nonumber 
+\end{equation}
+Or, equivalently
+\begin{equation}
+    \mathfrak{C}_\mathfrak{D}^2
+    =
+    \anglelr{\Sigma_\mathfrak{D}}^2
+    =
+    \eta_\mathfrak{D}
+    \mrm{Pf}\lr{\mathsf{C}_\mathfrak{D}}^2,
+\end{equation}
+which means
+\[
+\sum_{[\mathfrak{D}]} \eta_\mathfrak{D} \mathfrak{C}_\mathfrak{D}^2
+=
+\sum_{[\mathfrak{D}]} 
+\mrm{Pf}(\mathsf{C}_\mathfrak{D})^2
+=
+\det\lr{\mathds{1} + \mathsf{C}_{\mathfrak{D}_Z}} = 2^{N - N_p}
+\]

@@ -4,13 +4,13 @@
 \rho 
 = 
 \frac{1}{2^{N-N_p}}
-\mathcal{P}^{(p)}
+\hat{\Pi}
 \sum_{[\mathfrak{D}]}
 \mathfrak{C}_{\mathfrak{D}}
 \Sigma_{\mathfrak{D}}
 \]
 \[
-\mathcal{P}^{(p)}
+\hat{\Pi}
 =
 \lr{\frac{\mathds{1} + \tilde{W}_v}{2}}
 \lr{\frac{\mathds{1} + \tilde{W}_h}{2}}
@@ -21,7 +21,7 @@
     \rho^2 
     &= 
     \frac{1}{2^{2N-2N_p}}
-    \mathcal{P}^{(p)}
+    \hat{\Pi}
     \sum_{[\mathfrak{D}]}\sum_{[\mathfrak{D}']}
     \mathfrak{C}_{\mathfrak{D}}
     \mathfrak{C}_{\mathfrak{D}'}
@@ -29,7 +29,7 @@
     \Sigma_{\mathfrak{D}\ominus\mathfrak{D}'}\\
     &=
     \frac{1}{2^{2N-2N_p}}
-    \mathcal{P}^{(p)}
+    \hat{\Pi}
     \sum_{[\mathfrak{D}]}\sum_{[\mathfrak{D}']}
     \mathfrak{C}_{\mathfrak{D}}
     \mathfrak{C}_{\mathfrak{D}'}
@@ -42,7 +42,7 @@
     \Sigma_{\mathfrak{D}\ominus\mathfrak{D}'} \\
     &=
     \frac{1}{2^{2N-2N_p}}
-    \mathcal{P}^{(p)}
+    \hat{\Pi}
     \sum_{[\mathfrak{D}]}\sum_{[\mathfrak{D}']}
     \mathfrak{C}_{\mathfrak{D}}
     \mathfrak{C}_{\mathfrak{D}'}
@@ -50,7 +50,7 @@
     \Sigma_{\mathfrak{D}\ominus\mathfrak{D}'} \\
     &= 
     \frac{1}{2^{2N-2N_p}}
-    \mathcal{P}^{(p)}
+    \hat{\Pi}
     \sum_{[\mathfrak{D}^c]}\sum_{[\mathfrak{D}']}
     \mathfrak{C}_{\mathfrak{D}^c\ominus\mathfrak{D}'}
     \mathfrak{C}_{\mathfrak{D}'}
@@ -58,7 +58,7 @@
     \Sigma_{\mathfrak{D}^c} \\
     &=
     \frac{1}{2^{N-N_p}}
-    \mathcal{P}^{(p)}
+    \hat{\Pi}
     \sum_{[\mathfrak{D}]}
     \lr{
         \frac{1}{2^{N-N_p}}
@@ -74,7 +74,7 @@
 \begin{equation}\label{eq:strong-condition}
     \frac{1}{2^{N-N_p}}
     \sum_{[\mathfrak{D}']}
-    \vartheta(\mathfrak{D},\mathfrak{D}')
+    \eta_{\mathfrak{D}'} \vartheta(\mathfrak{D},\mathfrak{D}')
     \mathfrak{C}_{\mathfrak{D}\ominus\mathfrak{D}'}
     \mathfrak{C}_{\mathfrak{D}'}
     =
@@ -83,6 +83,7 @@
 \begin{equation}\label{eq:weak-condition}
     \frac{1}{2^{N-N_p}}
     \sum_{[\mathfrak{D}]}
+    \eta_\mathfrak{D}
     \mathfrak{C}_{\mathfrak{D}}^2
     =
     1
