@@ -7,6 +7,7 @@ from itertools import permutations, combinations
 import scipy.sparse as sp
 from scipy.special import comb, factorial
 # from scipy import integrate
+from pfapack import pfaffian as pf  # computing pfaffian
 import math
 import os
 import json
@@ -16,7 +17,7 @@ class SpinSystem:
     def __init__(self, 
                  width:int=4, height:int=4, 
                  Jz:float=1, Jx:float=1, Jy:float=1,
-                 h:float=1):
+                 h:float=0):
         '''
         width and height of the chosen geometric region. The shape of the region is restricted 
         to be rectangular. 
@@ -43,10 +44,12 @@ class SpinSystem:
         self._Jx = Jx
         self._Jy = Jy
         self._Jz = Jz
-        self._h = h
+        self._h = h # magnetic field
 
         self._CoeTable_loaded = False   # if the CoeTable has been loaded, then keep it to avoid repleatedly loeading it again and again.
         self._CoeTable = None
+
+        self._full_corr_mat = None
 
         self.approx_bound = None
 
@@ -120,6 +123,24 @@ class SpinSystem:
                 self._CoeTable = json.load(file)
         self._CoeTable_loaded = True
         return initial
+
+    @property
+    def full_corr_mat_update(self)->np.ndarray:
+        '''
+        C_{ij} =    0           ;   i = j
+                =    <-ic_ic_j>  ;   i neq j
+        '''
+        # self.calculate_CorrTable()
+        corr_mat = np.zeros((self.N, self.N))
+        for i in np.arange(self.N):
+            for j in np.arange(i, self.N):
+                if i == j:
+                    corr_mat[i,i] = 0
+                else:
+                    corr_mat[i,j] = self.corr_engine(n1=i, n2=j)
+                    corr_mat[j,i] = - corr_mat[i,j]
+        self._full_corr_mat = corr_mat
+        return None
     
     ################### correlation functions ###################
     """
@@ -156,67 +177,68 @@ class SpinSystem:
         Jx = self.Jx
         Jy = self.Jy
         Jz = self.Jz
-        return  
-    def ep(self, k1:float, k2:float)
+        J = (Jx + Jy + Jz)/3    # average of the spin coupling strength
+        h = self.h  # external magnetic field
+        kappa = h**3 / J**2
+
+        return  2*kappa*(np.sin(2*np.pi*k2) - 
+                         np.sin(2*np.pi*(k1-k2)) +
+                         np.sin(2*np.pi*k1))
     
-    def corr_func_continue(self, ra:int, rb:int)->float:
+    def ep(self, k1:float, k2:float)->float:
+        return np.sqrt((self.sk(k1=k1, k2=k2))**2 + (self.Delta(k1=k1, k2=k2))**2)
+    
+    def corr_engine(self, n1:int, n2:int)->float:
         """
-        `ra = [xa, ya]` and `rb = [xb, yb]` are corrdinate
-        Return the two-points correlation function <-icc>. Notice the existance of the imaginary number -i
+        Two-points correlation function <-ic_{n1}c_{n2}>. Notice the existance of the imaginary number -i
         This function is valid only for PBC
         """
-        [xa, ya] = ra
-        [xb, yb] = rb
-        dx, dy = xb - xa, yb - ya 
+        x1, y1, mu1 = self.dictionary_n_to_c(label=n1) 
+        x2, y2, mu2 = self.dictionary_n_to_c(label=n2)
+        dx, dy = x2 - x1, y2 - y1 
         corr_fun = 0
-        for nx in range(int(self.width/2)):
-            for ny in range(self.height):
-                k1 = nx / (self.width/2)
-                k2 = ny / self.height
-                R, I, s = self.Rk(k1=k1, k2=k2), self.Ik(k1=k1, k2=k2), self.sk(k1=k1, k2=k2)
-                phase = 2*np.pi*(k1*dx + k2*dy)
-                if s == 0:  # avoid divided by zero
-                    pass
-                else:
-                    corr_fun += (R*np.cos(phase) + I*np.sin(phase)) / s
-        return (2/self.N) * corr_fun
 
-    def corr_func_general(self, r1:int, rb:int)->float:
-
-
-    def corr_engine(self, na:int, nb:int)->float:
-        """
-        Two-points correlation function <-icc>. Notice the existance of the imaginary number -i
-        This function is valid only for PBC
-        """
-        if na%2==1 and nb%2==0:
-            xa, ya, mua = self.dictionary_n_to_c(label=na) 
-            xb, yb, mub = self.dictionary_n_to_c(label=nb)
-            dx, dy = xb - xa, yb - ya 
-            corr_fun = 0
+        if n1==n2:  # A Majorana fermion operator squares to one. We don't need this value.
+            return None
+        else:       # The two Majorana fermions are at different positions
             for nx in range(int(self.width/2)):
                 for ny in range(self.height):
                     k1 = nx / (self.width/2)
                     k2 = ny / self.height
-                    R, I, s = self.Rk(k1=k1, k2=k2), self.Ik(k1=k1, k2=k2), self.sk(k1=k1, k2=k2)
-                    phase = 2*np.pi*(k1*dx + k2*dy)
-                    if s == 0:  # avoid divided by zero
-                        pass
+                    R, I, epsilon, Delta = self.Rk(k1=k1, k2=k2), self.Ik(k1=k1, k2=k2), self.ep(k1=k1, k2=k2), self.Delta(k1=k1, k2=k2)
+                    if epsilon == 0:  # avoid being divided by zero
+                        continue
                     else:
-                        corr_fun += (R*np.cos(phase) + I*np.sin(phase)) / s
+                        if n1%2==1 and n2%2==0:     # AB pairing
+                            phase = 2*np.pi*(k1*dx + k2*dy)
+                            corr_fun += (R*np.cos(phase) + I*np.sin(phase)) / epsilon
+                        elif n1%2==0 and n2%2==1:   # BA pairing
+                            phase = - 2*np.pi*(k1*dx + k2*dy)   # the relative position is also flipped after exchanging the position of the two majorana fermion operators
+                            corr_fun += - (R*np.cos(phase) + I*np.sin(phase)) / epsilon
+                        elif n1%2==1 and n2%2==1:   # AA pairing
+                            phase = 2*np.pi*(k1*dx + k2*dy)
+                            corr_fun += - Delta * np.sin(phase) / epsilon
+                        else:                       # BB pairing
+                            phase = 2*np.pi*(k1*dx + k2*dy)
+                            corr_fun += Delta * np.sin(phase) / epsilon
             return (2/self.N) * corr_fun
-        else:   # the condition of na, nb is not satisfied
-            return 0
     
     def calculate_CorrTable(self):
+        """
+        A dictionary with two-point correlation functions stored within it
+        """
         print('\033[34mCreating CorrTable\033[0m')
         CorrTable = {}
         for n in range(self.N):
             # print('\033[34m%d-th corr function\033[0m' % n)
-            if n%2 == 0:    # BB pairing is always zero
-                continue
-
-            CorrTable[n] = self.corr_engine(na=n, nb=0)
+            if n%2==1:  # AB pairing
+                CorrTable['%dAB'%n] = self.corr_engine(n1=1, n2=n+1) 
+                CorrTable['%dBA'%n] = self.corr_engine(n1=0, n2=n) 
+            else:       # AA and BB pairing
+                if n==0:    # -icc = -i cannot be stored in a JASON format.
+                    continue
+                CorrTable['%dAA'%n] = self.corr_engine(n1=0, n2=n)
+                CorrTable['%dBB'%n] = self.corr_engine(n1=1, n2=n+1)
         
         os.makedirs(name=self.datapath, exist_ok=True)
         with open(self.datapath  + '/' + "CorrTable.json", "w") as file:
@@ -224,7 +246,7 @@ class SpinSystem:
         print('\033[34mCorrTable creation complete\033[0m')
         return  CorrTable
     
-    def corr(self, na:int, nb:int, update:bool=False)->float:
+    def corr(self, n1:int, n2:int, update:bool=False)->float:
         """
         Two-points correlation function <-icc>. Notice the existance of the imaginary number -i
         This function is valid only for PBC
@@ -236,67 +258,112 @@ class SpinSystem:
             with open(self.datapath + '/' + "CorrTable.json", "r") as file:
                 CorrTable = json.load(file)
 
-            la, sa = self.dictionary_n_to_l(label=na)
-            lb, sb = self.dictionary_n_to_l(label=nb)
+            l1, s1 = self.dictionary_n_to_l(label=n1)
+            l2, s2 = self.dictionary_n_to_l(label=n2)
 
-            dl, ds = (la - lb)%self.height, (sa - sb)%self.width
+            dl, ds = (l2 - l1)%self.height, (s2 - s1)%self.width
             dn = self.dictionary_l_to_n(layer=dl, site=ds)
             # print('dn = %d' % dn)
-            return CorrTable["%d" % dn] 
+            if n1%2==1 and n2%2==0:
+                return CorrTable["%dAB" % dn] 
+            elif n1%2==0 and n2%2==1:
+                return CorrTable["%dBA" % dn] 
+            elif n1%2==0 and n2%2==0:
+                return CorrTable["%dBB" % dn] 
+            else:
+                return CorrTable["%dAA" % dn] 
         else:
             self.calculate_CorrTable()
-            return self.corr_engine(na=na, nb=nb)
+            return self.corr_engine(n1=n1, n2=n2)
     
-    def Coefficient_engine(self, setA:list, setB:list)->float:
+    def Coefficient_engine(self, label:int)->list[int, float]:
         '''
-        Calculate the coefficient in front of each basis (configuration) by Wick's theorem.
-        <(-ic_{a1} c_{b1}) (-ic_{a2} c_{b2})... > = sum over all possible parings of 
-        <-ic_{ai} c_{bj}> products.
-        The coefficients can be expressed as the determinents of correlation matrices defined as G_{ij} = <c_Ai c_Bj>
-        The coefficient in front of each basis (configuration). 
-        siteA and siteB are np.arrays, whose elements are end points of the configuration.
+        Return: (number of TRodd, pfaffian of the correlation matrix)
+        Note that (i)^{number of TRodd} = phase factor
+        Calculate the coefficient (the expectation value of string operators) in front of each basis (configuration) by Wick's theorem.
+        The coefficient is proportional to the pfaffian of the correlation matrix
 
-        We should be careful that <(-ic1c2)(-ic3c4)> changes sign when we permute the fermionic operators to <(-ic1c4)(-ic3c2)>.
-
-        Note that the correlators are purely imaginary, so the calculation can be done under dtype=float 
+        cor_mat_{ij} =  0       ; i = j
+                     =  <-icc>  ; i neq j
         '''
-        if np.size(setA) != np.size(setB):
-            raise ValueError("end-point set sizes unmatched")
+        # create the correlation matrix (skew-symmetric), which is a submatrix of the full correlation matrix 
+        setA, setB = label_to_endpointset(label=label)
+        endpointset = setA + setB
+        endpointset.sort()
+        if len(endpointset)%2 == 1:
+            raise ValueError('There are supposed to be an even number of endpoints in total.')
+
+        cor_mat = np.zeros((len(endpointset), len(endpointset)))
+        for i in np.arange(len(endpointset)):
+            for j in np.arange(i, len(endpointset)):
+                if i == j:
+                    cor_mat[i,i] = 0
+                else:
+                    cor_mat[i,j] = self._full_corr_mat[endpointset[i], endpointset[j]]
+                    cor_mat[j,i] = - cor_mat[i,j]
+        if len(endpointset) == 0:
+            cor_pfa = 1 # vacuum configuration
         else:
-            if np.size(setA) == 0:   # No end point means vacuum: identity
-                return 1
-            else:
-                # ordering the labels of the lattice points
-                setA.sort()
-                setB.sort()
+            cor_pfa = pfaffian(cor_mat)
+            # print('debug')
+            # print(cor_pfa)
+            # print(cor_mat)
+            # print('config_label = %d' % label)
+            # print(endpointset)
+            # print(cor_mat)
 
-                # determininant method
-                corr_matrix = np.zeros([len(setA), len(setB)])
-                for i in range(len(setA)):
-                    for j in range(len(setB)):
-                        corr_matrix[i,j] = self.corr(na=setA[i], nb=setB[j])   
-                return np.linalg.det(corr_matrix)
+        num_trodd_strings = int(np.abs(len(setA) - len(setB)) / 2)  # the number of TRodd strings, which are strings with both endpoints in the same sublattice   
+
+        return [num_trodd_strings, cor_pfa]
 
     def calculate_CoefficientTable(self, update:bool=False, standard:bool=False)->dict:
         """
-        {config: coefficient}
+        {
+            config: (num of TRodd, pfaffian of the correlation matrix)
+        }
+        The label `config` is the decimal representation of the binary representation of the configuration of occupied lattice sites.
         `standard` means outputing the standard table: Jx=Jy=Jz=1 
         """
-        if not standard:
-            path = self.datapath
-        else:
-            path = "data/w_%d_h_%d/Jx_%.3f_Jy_%.3f_Jz_%.3f" % (self.width, self.height, 1, 1, 1)
+        path = self.datapath
+        # if not standard:
+        #     path = self.datapath
+        # else:
+        #     path = "data/w_%d_h_%d/Jx_%.3f_Jy_%.3f_Jz_%.3f" % (self.width, self.height, 1, 1, 1)
 
         if not os.path.isfile(path + '/CoeTable.json') or update:
-            print('\033[34mCreating coefficient table for Jx=%.3f, Jy=%.3f, Jz=%.3f\033[0m' % (self.Jx, self.Jy, self.Jz))
+            print('\033[34mCreating coefficient table for Jx=%.3f, Jy=%.3f, Jz=%.3f, mag=%.3f\033[0m' % (self.Jx, self.Jy, self.Jz, self.h))
 
+            # update full_corr_mat
+            self.full_corr_mat_update
+            
             CoeTableDict = {}
             progress = 1
-            for D in range(self.num_total_config):   # there are \binom(N, N/2) good configurations in total
-                [setA, setB] = number_to_config(N=self.N, number=D)
-                CoeTableDict[D] = self.Coefficient_engine(setA=setA, setB=setB)
 
-                if int(10 * D / self.num_total_config) >= progress:
+            reps = self.representative_set()
+            reps_count = 0
+            # for D in range(self.dim):
+            for D in reps:   
+                setA, setB = label_to_endpointset(label=D)
+                if len(setA + setB)%2 == 1: # the number of endpoints must be even.
+                    reps_count += 1
+                    continue
+
+                CoeTableDict[D] = self.Coefficient_engine(label=D)
+
+                # configurations differ by a translation 
+                for move_x in range(int(self.width/2)):
+                    for move_y in range(int(self.height)):
+                        D_move = self.translation_label(label=D, 
+                                                        move=[move_x, move_y])
+                        if D_move == D:
+                            pass
+                        else:
+                            CoeTableDict[D_move] = CoeTableDict[D]
+                
+                # progress report
+                reps_count += 1
+                if int(10 * reps_count / len(reps)) >= progress:
+                # if int(10 * reps_count / self.dim) >= progress:
                     print('\033[34mProgress: %d/10\033[0m' % (progress))
                     progress += 1
 
@@ -309,6 +376,22 @@ class SpinSystem:
 
         return CoeTableDict
 
+    # def full_corr_mat(self)->np.ndarray:
+    #     '''
+    #     C_{ij} =    0           ;   i = j
+    #             =    <-ic_ic_j>  ;   i neq j
+    #     '''
+    #     # self.calculate_CorrTable()
+    #     corr_mat = np.zeros((self.N, self.N))
+    #     for i in np.arange(self.N):
+    #         for j in np.arange(i, self.N):
+    #             if i == j:
+    #                 corr_mat[i,i] = 0
+    #             else:
+    #                 corr_mat[i,j] = self.corr_engine(n1=i, n2=j)
+    #                 corr_mat[j,i] = - corr_mat[i,j]
+    #     return corr_mat
+    
     def calculate_CoefficientTable_approx(self, update:bool=False, lazy:bool=False)->dict:
         """
         Upon observing the plotted curve, one gets an intuition that the most important terms are those located at both tails.
@@ -378,9 +461,11 @@ class SpinSystem:
                 
         return CoeTableDict_approx
 
-    def Coefficient(self, num_config)->float:
+    def Coefficient(self, num_config:int)->tuple[complex, float]:
         '''
         Return the coefficient in front of each basis (configuration) by Wick's theorem.
+        The output is a tuple (phase factor, pfaffian coefficient)
+
         <(-ic_{a1} c_{b1}) (-ic_{a2} c_{b2})... > = sum over all possible parings of 
         <-ic_{ai} c_{bj}> products.
         The coefficients can be expressed as the determinents of correlation matrices defined as G_{ij} = <c_Ai c_Bj>
@@ -393,7 +478,7 @@ class SpinSystem:
         '''
         if not os.path.isfile(self.datapath + '/CoeTable.json'):    # Create CoeTable first if it doesn't exists in the disk
             self.calculate_CoefficientTable()
-            [setA, setB] = number_to_config(N=self.N, number=num_config)
+            setA, setB = label_to_endpointset(label=num_config)
             return self.Coefficient_engine(setA=setA, setB=setB) 
         else:                                                   # load CoeTable from the disk if it exists.
             if self.CoeTable_loaded:            # if CoeTable has been loaded, then use the the table kept one instead of loaded it again and again. 
@@ -403,7 +488,7 @@ class SpinSystem:
                 with open(self.datapath + '/CoeTable.json', 'r') as file:
                     coe_dict = json.load(file)
             return coe_dict['%d' % num_config]
-    
+        
     ################### dictionary ###################
 
     def dictionary_n_to_l(self,label:int)->tuple[int, int]:
@@ -884,7 +969,7 @@ class SpinSystem:
         """
         return  int("".join(map(str, config)), 2)
     
-    def translation_op(self, config:list, move:list[int,int])->list:
+    def translation(self, config:list, move:list[int,int])->list:
         """
         # Variables
         ``config``: the input spin configuration we want to translate
@@ -907,6 +992,14 @@ class SpinSystem:
                 n = self.dictionary_l_to_n(layer=l, site=s) # the unit vector in the x-direction crosses TWO lattice sites
                 config_trans[n] = config[self.dictionary_l_to_n(layer = l - move[1], site = s - 2*move[0])] # The factor 2 preceding ``move[0]`` is due to the fact that the unit vector in the x-direction crosses TWO lattice sites
         return  config_trans
+
+    def translation_label(self, label:int, move:list[int, int])->int:
+        '''
+        Similar to the function `translation`, but the intput and output are labels rather than configurations
+        '''
+        config_trans = self.translation(config=self.state_to_spin(label=label), 
+                                        move=move)
+        return  self.spin_to_state(config=config_trans)
     
     def pauli_string_act(self, state:int, pauliword:dict)->tuple[np.complex64, int]:
         """
@@ -995,8 +1088,10 @@ class SpinSystem:
         return  value
     
     def representative_set(self, update:bool=False)->list:
-        
-        if update:
+        '''
+        A list of all the representative states
+        '''
+        if update and os.path.isfile("w_%d_h_%d/representative_set.json" % (self.width, self.height)):
             os.remove("w_%d_h_%d/representative_set.json" % (self.width, self.height))
 
         if os.path.isfile("w_%d_h_%d/representative_set.json" % (self.width, self.height)):
@@ -1012,7 +1107,7 @@ class SpinSystem:
                 rep_list.append(rep_state) # start with the first element of the state list at each iteration step
                 for x in range(int(self.width/2)): # the unit vector in the x-direction crosses TWO lattice sites
                     for y in range(self.height):
-                        nt = self.spin_to_state(config=self.translation_op(config=self.state_to_spin(label=rep_state), move=[x,y]))
+                        nt = self.spin_to_state(config=self.translation(config=self.state_to_spin(label=rep_state), move=[x,y]))
                         if nt in state_list:
                             #print('remove %d' % nt)
                             if nt == 65535:
@@ -1022,9 +1117,9 @@ class SpinSystem:
                 if state_list == []:
                     find_next_rep = False
 
+            os.makedirs("w_%d_h_%d" % (self.width, self.height), exist_ok=True)
             with open("w_%d_h_%d/representative_set.json" % (self.width, self.height), "w") as file:
                 json.dump(rep_list, file)
-
         return  rep_list
     
     def period_dict(self, update:bool=False)->dict:
@@ -1053,7 +1148,7 @@ class SpinSystem:
                 x_search = True
                 Rx = 1  # period R=0 trivially satisfies T^R = 1
                 while x_search:
-                    nt = self.spin_to_state(config=self.translation_op(config=self.state_to_spin(label=n), move=[Rx,0]))
+                    nt = self.spin_to_state(config=self.translation(config=self.state_to_spin(label=n), move=[Rx,0]))
                     if nt != n:
                         Rx += 1
                     else:
@@ -1062,7 +1157,7 @@ class SpinSystem:
                 y_search = True
                 Ry = 1
                 while y_search:
-                    nt = self.spin_to_state(config=self.translation_op(config=self.state_to_spin(label=n), move=[0,Ry]))
+                    nt = self.spin_to_state(config=self.translation(config=self.state_to_spin(label=n), move=[0,Ry]))
                     if nt != n:
                         Ry += 1
                     else:
@@ -1331,13 +1426,16 @@ class SpinSystem:
     def norm_cond_test(self, approximate:bool=False, 
                             update:bool=False,
                             lazy:bool = False)->float:
-        if approximate:
-            if lazy:
-                return 2 * sum(np.array(list(self.calculate_CoefficientTable_approx(update=update, lazy=True).values())) ** 2) / 2**(self.N/2)  # The factor 2 is due to the approximation
-            else:
-                return sum(np.array(list(self.calculate_CoefficientTable_approx(update=update).values())) ** 2) / 2**(self.N/2)  
-        else:
-            return sum(np.array(list(self.calculate_CoefficientTable(update=update).values()))**2) / 2**(self.N/2)
+        # if approximate:
+        #     if lazy:
+        #         return 2 * sum(np.array(list(self.calculate_CoefficientTable_approx(update=update, lazy=True).values())) ** 2) / 2**(self.N/2)  # The factor 2 is due to the approximation
+        #     else:
+        #         return sum(np.array(list(self.calculate_CoefficientTable_approx(update=update).values())) ** 2) / 2**(self.N/2)  
+        # else:
+        coe_info = np.array(list(self.calculate_CoefficientTable(update=update).values()))
+        coe_array = coe_info[:,1]
+
+        return sum(coe_array**2) / 2**(self.N/2)
 
     def stab_renyi_entropy(self, alpha:int, 
                                 approximate:bool=False, 
@@ -1347,27 +1445,33 @@ class SpinSystem:
         Compute the alpha-stabilizer Renyi entropy of the Kitaev ground state
         M_alpha = (1-alpha)^{-1} ln( 2^{-N/2} * sum_{[D]} C_D^{2*alpha})
         """  
-        if approximate:
-            coe_array = np.array(list(self.calculate_CoefficientTable_approx(update=update, lazy=lazy).values()))
-        else:
-            coe_array = np.array(list(self.calculate_CoefficientTable(update=update).values()))
+        # if approximate:
+        #     coe_array = np.array(list(self.calculate_CoefficientTable_approx(update=update, lazy=lazy).values()))
+        # else:
+        #     coe_array = np.array(list(self.calculate_CoefficientTable(update=update).values()))
+        # if alpha == 1:
+        #     coe_array_finite = []
+        #     for index in range(len(coe_array)):
+        #         if coe_array[index] != 0:
+        #             coe_array_finite.append(coe_array[index])
+        #     coe_array_finite = np.array(coe_array_finite)
+
+        #     if lazy:
+        #         return - 2 * float(coe_array_finite**2 @ np.log(coe_array_finite**2)) / 2**(self.N/2)
+        #     else:
+        #         return - float(coe_array_finite**2 @ np.log(coe_array_finite**2)) / 2**(self.N/2)
+        # else:
+        #     if lazy:
+        #         return  (1-alpha)**(-1) * np.log( 2 * np.sum(coe_array**(2*alpha)) / 2**(self.N/2) )
+        #     else:
+        #         return  (1-alpha)**(-1) * np.log( np.sum(coe_array**(2*alpha)) / 2**(self.N/2) )
+        coe_info = np.array(list(self.calculate_CoefficientTable(update=update).values()))
+        coe_array = coe_info[:,1]
         if alpha == 1:
-            coe_array_finite = []
-            for index in range(len(coe_array)):
-                if coe_array[index] != 0:
-                    coe_array_finite.append(coe_array[index])
-            coe_array_finite = np.array(coe_array_finite)
-
-            if lazy:
-                return - 2 * float(coe_array_finite**2 @ np.log(coe_array_finite**2)) / 2**(self.N/2)
-            else:
-                return - float(coe_array_finite**2 @ np.log(coe_array_finite**2)) / 2**(self.N/2)
+            coe_array_finite = np.array([n for n in coe_array if n != 0])
+            return - float(coe_array_finite**2  @ np.log(coe_array_finite**2)) / 2**(self.N/2) 
         else:
-            if lazy:
-                return  (1-alpha)**(-1) * np.log( 2 * np.sum(coe_array**(2*alpha)) / 2**(self.N/2) )
-            else:
-                return  (1-alpha)**(-1) * np.log( np.sum(coe_array**(2*alpha)) / 2**(self.N/2) )
-
+            return (1-alpha)**(-1) * np.log( np.sum(coe_array**(2*alpha)) / 2**(self.N/2) )
             
 
 ################################## extra functions ##################################
@@ -1462,7 +1566,6 @@ def _comb_rank(n, k, combo0):
         prev = c
     return rank
 
-
 def _comb_unrank(n, k, rank):
     """Inverse of _comb_rank: given a 0-indexed rank, return the sorted
     0-indexed k-subset (as positions in {0,...,n-1})."""
@@ -1480,7 +1583,6 @@ def _comb_unrank(n, k, rank):
                 x += 1
     return result
 
-
 def build_universes(N):
     """
     N is the TOTAL number of elements across both sets; each set has
@@ -1496,7 +1598,6 @@ def build_universes(N):
     U2 = list(range(0, N, 2))   # even: 0, 2, ..., N-2
     assert len(U1) == len(U2) == N // 2, (U1, U2)
     return U1, U2
-
 
 def config_to_number(N, S1, S2, one_indexed=True):
     """
@@ -1535,7 +1636,6 @@ def config_to_number(N, S1, S2, one_indexed=True):
     idx = offset + r1 * comb(M, k) + r2
     return idx + 1 if one_indexed else idx
 
-
 def number_to_config(N, number, one_indexed=True):
     """Inverse: given the position number, return (S1, S2) using the
     actual odd/even values from U1, U2."""
@@ -1557,8 +1657,100 @@ def number_to_config(N, number, one_indexed=True):
     S2 = [U2[i] for i in _comb_unrank(M, k, r2)]
     return S1, S2
 
+def ABsort(endpointset:list)->tuple[list, list]:
+    setA = [n for n in endpointset if n%2==1]
+    setB = [n for n in endpointset if n%2==0]
+    return setA, setB
+
+def label_to_endpointset(label:int)->tuple[list, list]:
+    '''
+    `label` is the decimal rep of endpoint config. This function converts the decimal label to the corresponding endpoint set.
+    The output is the endpoint set divided into two sublattices (setA, setB)
+    '''
+    bi_string_list = list(np.binary_repr(label))
+    endpoints = [n for n in range(len(bi_string_list)) if bi_string_list[-n-1]=='1']
+    return ABsort(endpointset=endpoints)
+
 def find_key(dictionary:dict, target)->str:
     """
     Find the parent key of the target value.
     """
     return  next((k for k, v in dictionary.items() if v == target), None)
+
+def pfaffian(A, overwrite_a=False, pivot_tol=1e-12, efficient=False):          # <-- add pivot_tol
+    if efficient:
+        A = np.asarray(A)
+        n, m = A.shape
+        if not overwrite_a:
+            A = A.copy()
+
+        scale = np.max(np.abs(A)) if A.size else 0.0             # <-- add
+        zero_thresh = pivot_tol * max(scale, 1.0)                 # <-- add
+
+        pfaffian_val = 1.0
+        for k in range(0, n - 1, 2):
+            kp = k + 1 + np.argmax(np.abs(A[k + 1:, k]))
+            if kp != k + 1:
+                A[[k + 1, kp], :] = A[[kp, k + 1], :]
+                A[:, [k + 1, kp]] = A[:, [kp, k + 1]]
+                pfaffian_val *= -1
+
+            if abs(A[k, k + 1]) > zero_thresh:                     # <-- was: if A[k + 1, k] != 0.0:
+                pfaffian_val *= A[k, k + 1]
+                if k + 2 < n:
+                    tau = A[k, k + 2:] / A[k, k + 1]
+                    A[k + 2:, k + 2:] += np.outer(tau, A[k + 2:, k + 1])
+                    A[k + 2:, k + 2:] -= np.outer(A[k + 2:, k + 1], tau)
+            else:
+                return 0.0
+        return pfaffian_val
+    else:   # by definition
+        return pfaffian_by_definition(A=A)
+
+def pfaffian_by_definition(A):
+    """
+    Compute the Pfaffian of an antisymmetric matrix directly from its
+    definition:
+
+        Pf(A) = sum over all perfect matchings M of {0, ..., 2n-1}
+                of  sign(M) * prod_{(i,j) in M, i<j} A[i,j]
+
+    implemented via the standard recursive Laplace-type expansion along
+    the first row:
+
+        Pf(A) = sum_{j=1}^{2n-1} (-1)^{j+1} * A[0,j] * Pf(A_{hat 0,j})
+
+    where A_{hat 0,j} is A with rows/columns 0 and j deleted.
+
+    This is O((2n-1)!!) -- exponential -- so it's meant as a ground-truth
+    reference for testing a fast O(n^3) implementation, not for
+    production use much beyond n ~ 12-14 (n=16 already takes ~5 seconds).
+
+    A: (2n, 2n) array_like, antisymmetric
+    Returns the Pfaffian (float or complex, matching A's dtype).
+    """
+    A = np.asarray(A)
+    n, m = A.shape
+    if n != m:
+        raise ValueError("Matrix must be square")
+    if n % 2 == 1:
+        return 0.0 if not np.iscomplexobj(A) else 0.0j
+    if n == 0:
+        return 1.0 if not np.iscomplexobj(A) else (1.0 + 0.0j)
+
+    def recurse(idx):
+        if len(idx) == 0:
+            return 1.0 if not np.iscomplexobj(A) else (1.0 + 0.0j)
+
+        i0 = idx[0]
+        rest = idx[1:]
+        total = 0.0 if not np.iscomplexobj(A) else 0.0j
+
+        for pos, j in enumerate(rest):
+            sign = 1 if pos % 2 == 0 else -1
+            sub_idx = rest[:pos] + rest[pos + 1:]
+            total += sign * A[i0, j] * recurse(sub_idx)
+
+        return total
+
+    return recurse(list(range(n)))
