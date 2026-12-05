@@ -11,6 +11,7 @@ from pfapack import pfaffian as pf  # computing pfaffian
 import math
 import os
 import json
+from functools import reduce    # see the function 'pauli_matrix'
 
 class SpinSystem:
 
@@ -1472,6 +1473,30 @@ class SpinSystem:
             return - float(coe_array_finite**2  @ np.log(coe_array_finite**2)) / 2**(self.N/2) 
         else:
             return (1-alpha)**(-1) * np.log( np.sum(coe_array**(2*alpha)) / 2**(self.N/2) )
+
+    ################### operator components ###################
+    # Represent the output operator functions in terms of Puali strings (spin-1/2 operators) 
+    # according to orthogonal features of Pauli operators (traceless)
+
+    def paulistring_components(self, op:np.ndarray, spin_num:int)->dict:
+        """
+        Expand the operator `op` in terms of Pauli strings. The parameter `spin_num` stands for the number of spins 
+        """
+        dim, non = op.shape
+        if dim != int(2**spin_num):
+            raise ValueError("The dim of the operator and the numnber of spin of spins do not match")
+        comp_dict = {}
+        for n in range(int(4**spin_num)):   # run over all possible Pauli strings
+            string_words = pauli_string(spin_num=spin_num, n=n)
+            pauli_op = pauli_matrix(s=string_words)
+            coe = np.trace(op @ pauli_op)
+            comp_dict[string_words] = coe
+            if coe != 0:
+                print('coe of ' + string_words + f' = {coe}')
+
+        return comp_dict
+
+
             
 
 ################################## extra functions ##################################
@@ -1754,3 +1779,32 @@ def pfaffian_by_definition(A):
         return total
 
     return recurse(list(range(n)))
+
+def pauli_string(spin_num:int, n:int)->np.ndarray:
+    """
+    Return the n-th Pauli string on spin_num spins (0-indexed).
+
+    n = 0 -> '1'*spin_num, n = 1 -> '1...1X', ..., n = 4**spin_num - 1 -> 'Z'*spin_num
+    """
+    if not 0 <= n < 4**spin_num:
+        raise ValueError(f"n must be in [0, {4**spin_num - 1}]")
+    
+    labels = "1XYZ"
+    chars = []
+    for _ in range(spin_num):       # peel off digits, least significant first
+        n, d = divmod(n, 4)
+        chars.append(labels[d])
+    return "".join(reversed(chars))  # most significant digit on the left
+
+PAULI = {
+    "1": np.array([[1, 0], [0, 1]], dtype=complex),
+    "X": np.array([[0, 1], [1, 0]], dtype=complex),
+    "Y": np.array([[0, -1j], [1j, 0]], dtype=complex),
+    "Z": np.array([[1, 0], [0, -1]], dtype=complex),
+}
+# need from functools import reduce
+def pauli_matrix(s:str)->np.ndarray:
+    """
+    Convert a Pauli string such as 'XY1Z' to its 2^N x 2^N numpy matrix.
+    """
+    return reduce(np.kron, (PAULI[c] for c in s))
