@@ -32,7 +32,7 @@
      inkscape:window-x="-11"
      inkscape:window-y="-11"
      inkscape:window-maximized="1"
-     inkscape:current-layer="layer9" />
+     inkscape:current-layer="layer1" />
   <metadata
      id="metadata1">
     <rdf:RDF>
@@ -253,6 +253,19 @@
        clip-path="url(#p49635e785b)"
        style="fill:none;stroke:#0000ff;stroke-width:0.5;stroke-linecap:square"
        id="path144" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer1"
+     inkscape:label="back">
+    <rect
+       style="display:inline;fill:#ffffff;stroke-width:11.4322;stroke-linecap:round;stroke-linejoin:round"
+       id="rect1"
+       width="225.48"
+       height="195.3"
+       x="129.25034"
+       y="74.553864"
+       transform="translate(-129.25182,-74.555312)" />
   </g>
   <g
      inkscape:groupmode="layer"
