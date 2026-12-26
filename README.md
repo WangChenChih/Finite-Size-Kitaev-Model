@@ -1,5 +1,7 @@
 # Short Intro
 
+For further details, please refer to the [manuscript](./manuscripts/main.pdf) of this research.
+
 ## Lattice Geometry of the Finite-Size System
 
 In this program, we consider a Kitaev model with a periodic boundary condition. The topological sector the ground state lies in is the one with the expectation value of both Wilson loops being 1. The lattice geometry is illustrated below, in which the honeycomb lattice has been reshaped to an equivalent brick-wall geometry. The red dots mark the identical lattice sites under such a periodic boundary condition.
